@@ -4,7 +4,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(__file__))
 UP = os.path.join(ROOT, "fixtures", "upstream")
-PY = os.path.join(ROOT, ".venv", "Scripts", "python.exe")
+PY = sys.executable
 
 
 def run_cli(*args):
