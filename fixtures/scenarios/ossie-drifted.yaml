@@ -1,0 +1,42 @@
+version: 0.3.0.dev0
+name: sales_drifted
+description: Drifted sales model
+datasets:
+- name: orders
+  source: analytics.public.orders_v2
+  description: Sales orders
+  primary_key:
+  - order_id
+  fields:
+  - name: order_id
+    expression:
+      sql: order_id
+  - name: subtotal
+    expression:
+      sql: subtotal
+  - name: customer_id
+    expression:
+      sql: customer_id
+- name: customers
+  source: analytics.public.customers
+  description: Customers
+  primary_key:
+  - customer_id
+  fields:
+  - name: customer_id
+    expression:
+      sql: customer_id
+relationships:
+- name: orders_to_customers
+  from: orders
+  to: customers
+  from_columns:
+  - customer_id
+  to_columns:
+  - customer_id
+  cardinality: ManyToOne
+metrics:
+- name: revenue_per_customer
+  description: Revenue per customer
+  expression:
+    sql: SUM(orders.subtotal) / COUNT(customers.customer_id)

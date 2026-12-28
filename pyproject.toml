@@ -1,0 +1,30 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "onto-ci"
+version = "0.1.0"
+description = "Deterministic CI checks for enterprise ontologies across Apache Ossie, NVIDIA Auto-Ontology, and Unity Ontology exports."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "PyYAML>=6.0",
+    "rdflib>=7.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0,<9.0",
+]
+
+[project.scripts]
+onto-ci = "onto_ci.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/onto_ci"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+pythonpath = ["src"]

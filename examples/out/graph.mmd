@@ -1,0 +1,27 @@
+graph TD
+  n1["Churn"]
+  n2["Customer"]
+  n3["Order"]
+  n4["Product"]
+  n5["RetailCustomer"]
+  n6["Supplier"]
+  n7["accountTier"]
+  n8["boughtBy"]
+  n9["customers"]
+  n10["featuredOn"]
+  n11["listPrice"]
+  n12["orderTotal"]
+  n13["orderedBy"]
+  n14["orders"]
+  n15["placedBy"]
+  n16["riskTier"]
+  n17["supplies"]
+  n18["testAccount"]
+  n14 -->|orders_to_customers| n9
+  n14 -->|fk_orders_customers| n9
+  n14 -->|join_orders_customers| n9
+  n3 -->|placedBy| n2
+  n6 -->|supplies| n4
+  n4 -->|featuredOn| n3
+  n3 -->|orderedBy| n2
+  n3 -->|boughtBy| n2

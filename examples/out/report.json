@@ -1,0 +1,930 @@
+{
+  "files": [
+    "fixtures/upstream/sales.ossie.yaml",
+    "fixtures/upstream/sales.auto_ontology.yaml",
+    "fixtures/upstream/acme-enterprise.ttl"
+  ],
+  "models": [
+    {
+      "source": {
+        "path": "fixtures/upstream/sales.ossie.yaml",
+        "format": "ossie",
+        "model_name": "sales",
+        "version": "0.3.0.dev0"
+      },
+      "concepts": [
+        {
+          "id": "dataset:orders",
+          "kind": "dataset",
+          "name": "orders",
+          "labels": [
+            "orders"
+          ],
+          "synonyms": [
+            "purchases"
+          ],
+          "description": "Orders",
+          "definition": null,
+          "maps_to": {
+            "table": "orders",
+            "column": null
+          },
+          "source": "fixtures/upstream/sales.ossie.yaml",
+          "raw_constructs": []
+        },
+        {
+          "id": "dataset:customers",
+          "kind": "dataset",
+          "name": "customers",
+          "labels": [
+            "customers"
+          ],
+          "synonyms": [],
+          "description": null,
+          "definition": null,
+          "maps_to": {
+            "table": "customers",
+            "column": null
+          },
+          "source": "fixtures/upstream/sales.ossie.yaml",
+          "raw_constructs": []
+        }
+      ],
+      "datasets": [
+        {
+          "name": "orders",
+          "source": "analytics.public.orders",
+          "primary_key": [
+            "order_id"
+          ],
+          "unique_keys": [],
+          "description": "Orders"
+        },
+        {
+          "name": "customers",
+          "source": "analytics.public.customers",
+          "primary_key": [
+            "customer_id"
+          ],
+          "unique_keys": [],
+          "description": null
+        }
+      ],
+      "fields": [
+        {
+          "dataset": "orders",
+          "name": "order_id",
+          "expression_sql": null,
+          "expression_nonportable": [
+            "order_id"
+          ],
+          "dimension": {
+            "is_time": false
+          },
+          "datatype": null
+        },
+        {
+          "dataset": "orders",
+          "name": "customer_id",
+          "expression_sql": null,
+          "expression_nonportable": [
+            "customer_id"
+          ],
+          "dimension": {
+            "is_time": false
+          },
+          "datatype": null
+        },
+        {
+          "dataset": "orders",
+          "name": "order_date",
+          "expression_sql": null,
+          "expression_nonportable": [
+            "order_date"
+          ],
+          "dimension": {
+            "is_time": true
+          },
+          "datatype": null
+        },
+        {
+          "dataset": "orders",
+          "name": "net_total",
+          "expression_sql": null,
+          "expression_nonportable": [
+            "subtotal - discount"
+          ],
+          "dimension": {
+            "is_time": false
+          },
+          "datatype": null
+        },
+        {
+          "dataset": "customers",
+          "name": "customer_id",
+          "expression_sql": null,
+          "expression_nonportable": [
+            "customer_id"
+          ],
+          "dimension": {
+            "is_time": false
+          },
+          "datatype": null
+        },
+        {
+          "dataset": "customers",
+          "name": "customer_name",
+          "expression_sql": null,
+          "expression_nonportable": [
+            "name"
+          ],
+          "dimension": {
+            "is_time": false
+          },
+          "datatype": null
+        }
+      ],
+      "metrics": [
+        {
+          "name": "revenue_per_customer",
+          "description": "Revenue per customer",
+          "expression_sql": null,
+          "expression_nonportable": [
+            "SUM(orders.subtotal) / COUNT(DISTINCT customers.customer_id)",
+            "SUM(orders.subtotal)::NUMBER / COUNT(DISTINCT customers.customer_id)"
+          ],
+          "datasets_referenced": [],
+          "datatype": null
+        }
+      ],
+      "relationships": [
+        {
+          "name": "orders_to_customers",
+          "from_dataset": "orders",
+          "to_dataset": "customers",
+          "from_fields": [
+            "customer_id"
+          ],
+          "to_fields": [
+            "customer_id"
+          ],
+          "description": null,
+          "cardinality": null
+        }
+      ]
+    },
+    {
+      "source": {
+        "path": "fixtures/upstream/sales.auto_ontology.yaml",
+        "format": "auto_ontology",
+        "model_name": null,
+        "version": null
+      },
+      "concepts": [
+        {
+          "id": "term:orders",
+          "kind": "term",
+          "name": "orders",
+          "labels": [
+            "orders"
+          ],
+          "synonyms": [],
+          "description": "Orders",
+          "definition": null,
+          "maps_to": {
+            "table": "orders",
+            "column": null
+          },
+          "source": "fixtures/upstream/sales.auto_ontology.yaml",
+          "raw_constructs": []
+        },
+        {
+          "id": "term:customers",
+          "kind": "term",
+          "name": "customers",
+          "labels": [
+            "customers"
+          ],
+          "synonyms": [],
+          "description": null,
+          "definition": null,
+          "maps_to": {
+            "table": "customers",
+            "column": null
+          },
+          "source": "fixtures/upstream/sales.auto_ontology.yaml",
+          "raw_constructs": []
+        }
+      ],
+      "datasets": [
+        {
+          "name": "customers",
+          "source": "analytics.public.customers",
+          "primary_key": [
+            "customer_id"
+          ],
+          "unique_keys": [],
+          "description": ""
+        },
+        {
+          "name": "orders",
+          "source": "analytics.public.orders",
+          "primary_key": [
+            "order_id"
+          ],
+          "unique_keys": [],
+          "description": "Orders"
+        }
+      ],
+      "fields": [
+        {
+          "dataset": "customers",
+          "name": "customer_id",
+          "expression_sql": "customer_id",
+          "expression_nonportable": [],
+          "dimension": null,
+          "datatype": null
+        },
+        {
+          "dataset": "customers",
+          "name": "name",
+          "expression_sql": "name",
+          "expression_nonportable": [],
+          "dimension": null,
+          "datatype": null
+        },
+        {
+          "dataset": "orders",
+          "name": "customer_id",
+          "expression_sql": "customer_id",
+          "expression_nonportable": [],
+          "dimension": null,
+          "datatype": null
+        },
+        {
+          "dataset": "orders",
+          "name": "order_id",
+          "expression_sql": "order_id",
+          "expression_nonportable": [],
+          "dimension": null,
+          "datatype": null
+        },
+        {
+          "dataset": "orders",
+          "name": "order_date",
+          "expression_sql": "order_date",
+          "expression_nonportable": [],
+          "dimension": null,
+          "datatype": null
+        },
+        {
+          "dataset": "orders",
+          "name": "subtotal",
+          "expression_sql": "subtotal",
+          "expression_nonportable": [],
+          "dimension": null,
+          "datatype": null
+        },
+        {
+          "dataset": "orders",
+          "name": "discount",
+          "expression_sql": "discount",
+          "expression_nonportable": [],
+          "dimension": null,
+          "datatype": null
+        },
+        {
+          "dataset": "customers",
+          "name": "customer_name",
+          "expression_sql": "name",
+          "expression_nonportable": [],
+          "dimension": null,
+          "datatype": null
+        },
+        {
+          "dataset": "orders",
+          "name": "net_total",
+          "expression_sql": "SELECT subtotal - discount AS \"net_total\" FROM \"analytics\".\"public\".\"orders\" AS \"orders\"",
+          "expression_nonportable": [],
+          "dimension": null,
+          "datatype": null
+        }
+      ],
+      "metrics": [
+        {
+          "name": "revenue_per_customer",
+          "description": "Revenue per customer",
+          "expression_sql": "SELECT SUM(orders.subtotal) / COUNT(DISTINCT customers.customer_id) AS \"revenue_per_customer\" FROM \"analytics\".\"public\".\"orders\" AS \"orders\" JOIN \"analytics\".\"public\".\"customers\" AS \"customers\" ON \"orders\".\"customer_id\" = \"customers\".\"customer_id\"",
+          "expression_nonportable": [],
+          "datasets_referenced": [
+            "customers",
+            "orders"
+          ],
+          "datatype": null
+        }
+      ],
+      "relationships": [
+        {
+          "name": "fk_orders_customers",
+          "from_dataset": "orders",
+          "to_dataset": "customers",
+          "from_fields": [
+            "customer_id"
+          ],
+          "to_fields": [
+            "customer_id"
+          ],
+          "description": null,
+          "cardinality": null
+        },
+        {
+          "name": "join_orders_customers",
+          "from_dataset": "orders",
+          "to_dataset": "customers",
+          "from_fields": [
+            "customer_id"
+          ],
+          "to_fields": [
+            "customer_id"
+          ],
+          "description": null,
+          "cardinality": null
+        }
+      ]
+    },
+    {
+      "source": {
+        "path": "fixtures/upstream/acme-enterprise.ttl",
+        "format": "turtle",
+        "model_name": null,
+        "version": null
+      },
+      "concepts": [
+        {
+          "id": "https://ontology.acme-enterprise.example/Customer",
+          "kind": "class",
+          "name": "Customer",
+          "labels": [
+            "Customer"
+          ],
+          "synonyms": [
+            "Client",
+            "Account"
+          ],
+          "description": "Customers span the web store, the phone desk and the partner channel. A lead becomes a customer once its first order is placed.",
+          "definition": "A person or company that buys goods through any channel.",
+          "maps_to": {
+            "table": "acme_enterprise.sales.customers",
+            "column": null
+          },
+          "source": "fixtures/upstream/acme-enterprise.ttl",
+          "raw_constructs": [
+            "owl:Restriction"
+          ]
+        },
+        {
+          "id": "https://ontology.acme-enterprise.example/RetailCustomer",
+          "kind": "class",
+          "name": "RetailCustomer",
+          "labels": [
+            "Retail customer"
+          ],
+          "synonyms": [],
+          "description": null,
+          "definition": "A customer who buys through the web store or the phone desk.",
+          "maps_to": {
+            "table": null,
+            "column": null
+          },
+          "source": "fixtures/upstream/acme-enterprise.ttl",
+          "raw_constructs": []
+        },
+        {
+          "id": "https://ontology.acme-enterprise.example/Order",
+          "kind": "class",
+          "name": "Order",
+          "labels": [
+            "Order"
+          ],
+          "synonyms": [],
+          "description": "An order carries its channel, currency and totals in minor units; its lines hold the products.",
+          "definition": "A customer's request to buy goods in one session.",
+          "maps_to": {
+            "table": "acme_enterprise.sales.orders",
+            "column": null
+          },
+          "source": "fixtures/upstream/acme-enterprise.ttl",
+          "raw_constructs": []
+        },
+        {
+          "id": "https://ontology.acme-enterprise.example/Product",
+          "kind": "class",
+          "name": "Product",
+          "labels": [
+            "Product"
+          ],
+          "synonyms": [],
+          "description": null,
+          "definition": "A sellable good with a stock keeping unit and a list price.",
+          "maps_to": {
+            "table": "acme_enterprise.supply_chain.products",
+            "column": null
+          },
+          "source": "fixtures/upstream/acme-enterprise.ttl",
+          "raw_constructs": []
+        },
+        {
+          "id": "https://ontology.acme-enterprise.example/Supplier",
+          "kind": "class",
+          "name": "Supplier",
+          "labels": [
+            "Supplier"
+          ],
+          "synonyms": [],
+          "description": null,
+          "definition": "A company that supplies components or finished goods.",
+          "maps_to": {
+            "table": "acme_enterprise.supply_chain.suppliers",
+            "column": null
+          },
+          "source": "fixtures/upstream/acme-enterprise.ttl",
+          "raw_constructs": []
+        },
+        {
+          "id": "https://ontology.acme-enterprise.example/accountTier",
+          "kind": "property",
+          "name": "accountTier",
+          "labels": [
+            "Account tier"
+          ],
+          "synonyms": [],
+          "description": null,
+          "definition": "The revenue band the customer's account sits in.",
+          "maps_to": {
+            "table": "acme_enterprise.sales.customers",
+            "column": "segment"
+          },
+          "source": "fixtures/upstream/acme-enterprise.ttl",
+          "raw_constructs": []
+        },
+        {
+          "id": "https://ontology.acme-enterprise.example/testAccount",
+          "kind": "property",
+          "name": "testAccount",
+          "labels": [
+            "Test account"
+          ],
+          "synonyms": [],
+          "description": null,
+          "definition": "Whether the account exists only for internal testing.",
+          "maps_to": {
+            "table": "acme_enterprise.sales.customers",
+            "column": "is_test"
+          },
+          "source": "fixtures/upstream/acme-enterprise.ttl",
+          "raw_constructs": []
+        },
+        {
+          "id": "https://ontology.acme-enterprise.example/orderTotal",
+          "kind": "property",
+          "name": "orderTotal",
+          "labels": [
+            "Order total"
+          ],
+          "synonyms": [],
+          "description": null,
+          "definition": "The order's total in minor currency units.",
+          "maps_to": {
+            "table": "acme_enterprise.sales.orders",
+            "column": "order_total_cents"
+          },
+          "source": "fixtures/upstream/acme-enterprise.ttl",
+          "raw_constructs": []
+        },
+        {
+          "id": "https://ontology.acme-enterprise.example/listPrice",
+          "kind": "property",
+          "name": "listPrice",
+          "labels": [
+            "List price"
+          ],
+          "synonyms": [],
+          "description": null,
+          "definition": "The product's list price in minor currency units.",
+          "maps_to": {
+            "table": "acme_enterprise.supply_chain.products",
+            "column": "list_price_cents"
+          },
+          "source": "fixtures/upstream/acme-enterprise.ttl",
+          "raw_constructs": []
+        },
+        {
+          "id": "https://ontology.acme-enterprise.example/riskTier",
+          "kind": "property",
+          "name": "riskTier",
+          "labels": [
+            "Risk tier"
+          ],
+          "synonyms": [],
+          "description": null,
+          "definition": "The supplier's risk tier, A through D.",
+          "maps_to": {
+            "table": "acme_enterprise.supply_chain.suppliers",
+            "column": "risk_tier"
+          },
+          "source": "fixtures/upstream/acme-enterprise.ttl",
+          "raw_constructs": []
+        },
+        {
+          "id": "https://ontology.acme-enterprise.example/placedBy",
+          "kind": "object-property",
+          "name": "placedBy",
+          "labels": [
+            "placed by"
+          ],
+          "synonyms": [],
+          "description": null,
+          "definition": "The customer who placed the order.",
+          "maps_to": {
+            "table": null,
+            "column": null
+          },
+          "source": "fixtures/upstream/acme-enterprise.ttl",
+          "raw_constructs": [
+            "owl:FunctionalProperty",
+            "owl:inverseOf"
+          ]
+        },
+        {
+          "id": "https://ontology.acme-enterprise.example/supplies",
+          "kind": "object-property",
+          "name": "supplies",
+          "labels": [
+            "supplies"
+          ],
+          "synonyms": [],
+          "description": null,
+          "definition": "The supplier a product is bought from.",
+          "maps_to": {
+            "table": null,
+            "column": null
+          },
+          "source": "fixtures/upstream/acme-enterprise.ttl",
+          "raw_constructs": [
+            "owl:InverseFunctionalProperty"
+          ]
+        },
+        {
+          "id": "https://ontology.acme-enterprise.example/featuredOn",
+          "kind": "object-property",
+          "name": "featuredOn",
+          "labels": [
+            "featured on"
+          ],
+          "synonyms": [],
+          "description": null,
+          "definition": "The one order a product is currently featured on.",
+          "maps_to": {
+            "table": null,
+            "column": null
+          },
+          "source": "fixtures/upstream/acme-enterprise.ttl",
+          "raw_constructs": [
+            "sh:maxCount"
+          ]
+        },
+        {
+          "id": "https://ontology.acme-enterprise.example/orderedBy",
+          "kind": "object-property",
+          "name": "orderedBy",
+          "labels": [
+            "ordered by"
+          ],
+          "synonyms": [],
+          "description": null,
+          "definition": "The customer the order was placed by, as the fulfillment system records it.",
+          "maps_to": {
+            "table": null,
+            "column": null
+          },
+          "source": "fixtures/upstream/acme-enterprise.ttl",
+          "raw_constructs": [
+            "rdfs:subPropertyOf"
+          ]
+        },
+        {
+          "id": "https://ontology.acme-enterprise.example/boughtBy",
+          "kind": "object-property",
+          "name": "boughtBy",
+          "labels": [
+            "bought by"
+          ],
+          "synonyms": [],
+          "description": null,
+          "definition": "The customer of an order, as the finance system records it.",
+          "maps_to": {
+            "table": null,
+            "column": null
+          },
+          "source": "fixtures/upstream/acme-enterprise.ttl",
+          "raw_constructs": [
+            "owl:equivalentProperty"
+          ]
+        },
+        {
+          "id": "https://ontology.acme-enterprise.example/Churn",
+          "kind": "concept",
+          "name": "Churn",
+          "labels": [
+            "Churn"
+          ],
+          "synonyms": [
+            "attrition"
+          ],
+          "description": null,
+          "definition": "Customers who placed no order in the trailing ninety days.",
+          "maps_to": {
+            "table": null,
+            "column": null
+          },
+          "source": "fixtures/upstream/acme-enterprise.ttl",
+          "raw_constructs": []
+        }
+      ],
+      "datasets": [],
+      "fields": [
+        {
+          "dataset": "Customer",
+          "name": "accountTier",
+          "expression_sql": null,
+          "expression_nonportable": [],
+          "dimension": null,
+          "datatype": "String"
+        },
+        {
+          "dataset": "Customer",
+          "name": "testAccount",
+          "expression_sql": null,
+          "expression_nonportable": [],
+          "dimension": null,
+          "datatype": "Boolean"
+        },
+        {
+          "dataset": "Order",
+          "name": "orderTotal",
+          "expression_sql": null,
+          "expression_nonportable": [],
+          "dimension": null,
+          "datatype": "Integer"
+        },
+        {
+          "dataset": "Product",
+          "name": "listPrice",
+          "expression_sql": null,
+          "expression_nonportable": [],
+          "dimension": null,
+          "datatype": "Integer"
+        },
+        {
+          "dataset": "Supplier",
+          "name": "riskTier",
+          "expression_sql": null,
+          "expression_nonportable": [],
+          "dimension": null,
+          "datatype": "String"
+        }
+      ],
+      "metrics": [],
+      "relationships": [
+        {
+          "name": "placedBy",
+          "from_dataset": "Order",
+          "to_dataset": "Customer",
+          "from_fields": [],
+          "to_fields": [],
+          "description": "The customer who placed the order.",
+          "cardinality": "FunctionalProperty"
+        },
+        {
+          "name": "supplies",
+          "from_dataset": "Supplier",
+          "to_dataset": "Product",
+          "from_fields": [],
+          "to_fields": [],
+          "description": "The supplier a product is bought from.",
+          "cardinality": "InverseFunctionalProperty"
+        },
+        {
+          "name": "featuredOn",
+          "from_dataset": "Product",
+          "to_dataset": "Order",
+          "from_fields": [],
+          "to_fields": [],
+          "description": "The one order a product is currently featured on.",
+          "cardinality": "maxCount 1"
+        },
+        {
+          "name": "orderedBy",
+          "from_dataset": "Order",
+          "to_dataset": "Customer",
+          "from_fields": [],
+          "to_fields": [],
+          "description": "The customer the order was placed by, as the fulfillment system records it.",
+          "cardinality": null
+        },
+        {
+          "name": "boughtBy",
+          "from_dataset": "Order",
+          "to_dataset": "Customer",
+          "from_fields": [],
+          "to_fields": [],
+          "description": "The customer of an order, as the finance system records it.",
+          "cardinality": null
+        }
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "check": "broken-reference",
+      "severity": "error",
+      "message": "Metric 'revenue_per_customer' references undeclared field or metric 'orders.subtotal'.",
+      "source_file": "fixtures/upstream/sales.ossie.yaml",
+      "entity": "metric:revenue_per_customer",
+      "hint": "Declare the field or metric."
+    },
+    {
+      "check": "metric-conflict",
+      "severity": "error",
+      "message": "Metric 'revenue_per_customer' has differing normalized SQL expressions across models.",
+      "source_file": "fixtures/upstream/sales.auto_ontology.yaml, fixtures/upstream/sales.ossie.yaml",
+      "entity": "metric:revenue_per_customer",
+      "hint": "Align metric definitions or rename."
+    },
+    {
+      "check": "nonportable-only",
+      "severity": "warning",
+      "message": "Field 'orders.order_id' has only nonportable dialects.",
+      "source_file": "fixtures/upstream/sales.ossie.yaml",
+      "entity": "field:orders.order_id",
+      "hint": "Add a portable sql expression."
+    },
+    {
+      "check": "nonportable-only",
+      "severity": "warning",
+      "message": "Field 'orders.customer_id' has only nonportable dialects.",
+      "source_file": "fixtures/upstream/sales.ossie.yaml",
+      "entity": "field:orders.customer_id",
+      "hint": "Add a portable sql expression."
+    },
+    {
+      "check": "nonportable-only",
+      "severity": "warning",
+      "message": "Field 'orders.order_date' has only nonportable dialects.",
+      "source_file": "fixtures/upstream/sales.ossie.yaml",
+      "entity": "field:orders.order_date",
+      "hint": "Add a portable sql expression."
+    },
+    {
+      "check": "nonportable-only",
+      "severity": "warning",
+      "message": "Field 'orders.net_total' has only nonportable dialects.",
+      "source_file": "fixtures/upstream/sales.ossie.yaml",
+      "entity": "field:orders.net_total",
+      "hint": "Add a portable sql expression."
+    },
+    {
+      "check": "nonportable-only",
+      "severity": "warning",
+      "message": "Field 'customers.customer_id' has only nonportable dialects.",
+      "source_file": "fixtures/upstream/sales.ossie.yaml",
+      "entity": "field:customers.customer_id",
+      "hint": "Add a portable sql expression."
+    },
+    {
+      "check": "nonportable-only",
+      "severity": "warning",
+      "message": "Field 'customers.customer_name' has only nonportable dialects.",
+      "source_file": "fixtures/upstream/sales.ossie.yaml",
+      "entity": "field:customers.customer_name",
+      "hint": "Add a portable sql expression."
+    },
+    {
+      "check": "nonportable-only",
+      "severity": "warning",
+      "message": "Metric 'revenue_per_customer' has only nonportable dialects.",
+      "source_file": "fixtures/upstream/sales.ossie.yaml",
+      "entity": "metric:revenue_per_customer",
+      "hint": "Add a portable sql expression."
+    },
+    {
+      "check": "lossy-owl-construct",
+      "severity": "warning",
+      "message": "owl:Restriction on concept 'Customer'.",
+      "source_file": "fixtures/upstream/acme-enterprise.ttl",
+      "entity": "concept:Customer",
+      "hint": "Define an explicit mapping policy before exchange."
+    },
+    {
+      "check": "lossy-owl-construct",
+      "severity": "warning",
+      "message": "owl:FunctionalProperty on concept 'placedBy'.",
+      "source_file": "fixtures/upstream/acme-enterprise.ttl",
+      "entity": "concept:placedBy",
+      "hint": "Define an explicit mapping policy before exchange."
+    },
+    {
+      "check": "lossy-owl-construct",
+      "severity": "warning",
+      "message": "owl:inverseOf on concept 'placedBy'.",
+      "source_file": "fixtures/upstream/acme-enterprise.ttl",
+      "entity": "concept:placedBy",
+      "hint": "Define an explicit mapping policy before exchange."
+    },
+    {
+      "check": "lossy-owl-construct",
+      "severity": "warning",
+      "message": "owl:InverseFunctionalProperty on concept 'supplies'.",
+      "source_file": "fixtures/upstream/acme-enterprise.ttl",
+      "entity": "concept:supplies",
+      "hint": "Define an explicit mapping policy before exchange."
+    },
+    {
+      "check": "lossy-owl-construct",
+      "severity": "warning",
+      "message": "sh:maxCount on concept 'featuredOn'.",
+      "source_file": "fixtures/upstream/acme-enterprise.ttl",
+      "entity": "concept:featuredOn",
+      "hint": "Define an explicit mapping policy before exchange."
+    },
+    {
+      "check": "lossy-owl-construct",
+      "severity": "warning",
+      "message": "rdfs:subPropertyOf on concept 'orderedBy'.",
+      "source_file": "fixtures/upstream/acme-enterprise.ttl",
+      "entity": "concept:orderedBy",
+      "hint": "Define an explicit mapping policy before exchange."
+    },
+    {
+      "check": "lossy-owl-construct",
+      "severity": "warning",
+      "message": "owl:equivalentProperty on concept 'boughtBy'.",
+      "source_file": "fixtures/upstream/acme-enterprise.ttl",
+      "entity": "concept:boughtBy",
+      "hint": "Define an explicit mapping policy before exchange."
+    },
+    {
+      "check": "relationship-cardinality-missing",
+      "severity": "warning",
+      "message": "Relationship 'orders_to_customers' has no cardinality or functional marker.",
+      "source_file": "fixtures/upstream/sales.ossie.yaml",
+      "entity": "relationship:orders_to_customers",
+      "hint": "Add cardinality or functional marker."
+    },
+    {
+      "check": "relationship-cardinality-missing",
+      "severity": "warning",
+      "message": "Relationship 'orderedBy' has no cardinality or functional marker.",
+      "source_file": "fixtures/upstream/acme-enterprise.ttl",
+      "entity": "relationship:orderedBy",
+      "hint": "Add cardinality or functional marker."
+    },
+    {
+      "check": "relationship-cardinality-missing",
+      "severity": "warning",
+      "message": "Relationship 'boughtBy' has no cardinality or functional marker.",
+      "source_file": "fixtures/upstream/acme-enterprise.ttl",
+      "entity": "relationship:boughtBy",
+      "hint": "Add cardinality or functional marker."
+    },
+    {
+      "check": "unmapped-concept",
+      "severity": "warning",
+      "message": "Concept 'RetailCustomer' has no table or column mapping.",
+      "source_file": "fixtures/upstream/acme-enterprise.ttl",
+      "entity": "concept:RetailCustomer",
+      "hint": "Add uc:mapsTo."
+    },
+    {
+      "check": "unmapped-concept",
+      "severity": "warning",
+      "message": "Concept 'Churn' has no table or column mapping.",
+      "source_file": "fixtures/upstream/acme-enterprise.ttl",
+      "entity": "concept:Churn",
+      "hint": "Add uc:mapsTo."
+    },
+    {
+      "check": "disconnected-concept",
+      "severity": "warning",
+      "message": "Class 'RetailCustomer' has no relationships.",
+      "source_file": "fixtures/upstream/acme-enterprise.ttl",
+      "entity": "concept:RetailCustomer",
+      "hint": "Add relationships."
+    }
+  ],
+  "summary": {
+    "errors": 2,
+    "warnings": 20,
+    "total": 22
+  }
+}
