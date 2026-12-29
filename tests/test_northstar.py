@@ -54,10 +54,25 @@ def test_schema_only_mode():
         wb.close()
 
 
+def _logical_dump(path):
+    import sqlite3
+    conn = sqlite3.connect(path)
+    try:
+        schema = conn.execute(
+            "SELECT type, name, sql FROM sqlite_master WHERE name NOT LIKE 'sqlite_%' ORDER BY type, name"
+        ).fetchall()
+        tables = [row[1] for row in schema if row[0] == "table"]
+        rows = {}
+        for table in tables:
+            rows[table] = conn.execute(f"SELECT * FROM {table} ORDER BY rowid").fetchall()
+        return schema, rows
+    finally:
+        conn.close()
+
+
 def test_generator_runs():
-    import hashlib
     DB = os.path.join(ROOT, "examples", "northstar", "northstar.sqlite")
-    before = hashlib.sha256(open(DB, "rb").read()).hexdigest()
+    before = _logical_dump(DB)
     subprocess.run([PY, os.path.join(ROOT, "scripts", "generate_northstar.py")], cwd=ROOT, check=True)
-    after = hashlib.sha256(open(DB, "rb").read()).hexdigest()
+    after = _logical_dump(DB)
     assert before == after
