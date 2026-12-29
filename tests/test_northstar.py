@@ -22,6 +22,17 @@ def test_ask_cli_runs():
     assert "SQL:" in r.stdout
 
 
+def test_ask_cli_shows_grouped_rows():
+    DB = os.path.join(ROOT, "examples", "northstar", "northstar.sqlite")
+    r = subprocess.run(
+        [PY, "-m", "onto_ci", "ask", "What was revenue by category in 2024?", "--ontology", ONTO, "--db", DB],
+        cwd=ROOT, capture_output=True, text=True,
+    )
+    assert r.returncode == 0
+    assert "category_name | net_revenue" in r.stdout
+    assert "Electronics" in r.stdout
+
+
 def test_cli_eval_json():
     DB = os.path.join(ROOT, "examples", "northstar", "northstar.sqlite")
     CASES = os.path.join(ROOT, "examples", "northstar", "questions.jsonl")

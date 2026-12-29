@@ -82,12 +82,27 @@ Ontology lint:
 OntoCI: 1 file(s), errors=0, warnings=0, total=0
 ```
 
-Example ask output:
+Example scalar ask output:
 
 ```text
 net_revenue: 1,360,356.50
 SQL: SELECT SUM(order_items.quantity * order_items.unit_price * (1 - order_items.discount_pct)) AS net_revenue FROM order_items AS order_items
 Terms: revenue -> net_revenue
+```
+
+Example grouped ask output:
+
+```text
+Returned 6 row(s).
+category_name | net_revenue
+Toys | 104,981.70
+Home | 99,276.27
+Books | 90,842.37
+Sports | 80,235.45
+Electronics | 39,382.01
+Apparel | 39,260.59
+SQL: SELECT categories.category_name AS category_name, SUM(order_items.quantity * order_items.unit_price * (1 - order_items.discount_pct)) AS net_revenue FROM categories AS categories JOIN products AS products ON products.category_id = categories.category_id JOIN order_items AS order_items ON order_items.product_id = products.product_id JOIN orders AS orders ON order_items.order_id = orders.order_id WHERE strftime('%Y', orders.order_date) = '2024' GROUP BY categories.category_name ORDER BY SUM(order_items.quantity * order_items.unit_price * (1 - order_items.discount_pct)) DESC
+Terms: revenue -> net_revenue, category -> category_name
 ```
 
 Eval results:

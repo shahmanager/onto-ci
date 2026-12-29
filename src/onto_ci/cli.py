@@ -91,6 +91,12 @@ def cmd_report(args):
     return 0
 
 
+def _format_cell(value):
+    if isinstance(value, float):
+        return f"{value:,.2f}"
+    return str(value)
+
+
 def cmd_ask(args):
     wb = Workbench(args.ontology, args.db)
     try:
@@ -101,6 +107,13 @@ def cmd_ask(args):
         print(json.dumps(res.to_dict(), indent=2, ensure_ascii=False))
     else:
         print(res.answer_text)
+        if res.supported and len(res.rows) > 1:
+            columns = res.columns
+            print(" | ".join(columns))
+            for row in res.rows[:10]:
+                print(" | ".join(_format_cell(row.get(col, "")) for col in columns))
+            if len(res.rows) > 10:
+                print(f"... {len(res.rows) - 10} more row(s)")
         if res.generated_sql:
             print(f"SQL: {res.generated_sql}")
         if res.matched_terms:

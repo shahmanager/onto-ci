@@ -66,27 +66,13 @@ def _sqlite_datatype(decl: Optional[str]) -> Optional[str]:
 
 
 def build_schema_only_model(db_path: str) -> Model:
-    import sqlite3 as _sq
+    from .model import Dataset, Field, Model, SourceFile
 
-    conn = _sq.connect(db_path)
-    conn.row_factory = _sq.Row
+    conn = sqlite3.connect(db_path)
+    conn.row_factory = sqlite3.Row
     tables = [r[0] for r in conn.execute(
         "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name"
     ).fetchall()]
-    datasets = []
-    fields = []
-    relationships = []
-    for t in tables:
-        cols_info = conn.execute(f"PRAGMA table_info({t})").fetchall()
-        pk_cols = [ci[1] for ci in cols_info if ci[5] and ci[5] > 0]
-        if not pk_cols:
-            # fallback: first column
-            if cols_info:
-                pk_cols = [cols_info[0][1]]
-        datasets.append(type("D", (), {}) ) if False else None
-    # build properly
-    from .model import Dataset, Field, Relationship, Model, SourceFile
-
     datasets = []
     fields = []
     relationships = []
