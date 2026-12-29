@@ -41,6 +41,7 @@ class Dataset:
     primary_key: List[str] = field(default_factory=list)
     unique_keys: List[List[str]] = field(default_factory=list)
     description: Optional[str] = None
+    synonyms: List[str] = field(default_factory=list)
 
     def to_dict(self) -> Dict[str, Any]:
         return asdict(self)
@@ -54,6 +55,8 @@ class Field:
     expression_nonportable: List[str] = field(default_factory=list)
     dimension: Optional[Any] = None
     datatype: Optional[str] = None
+    description: Optional[str] = None
+    synonyms: List[str] = field(default_factory=list)
 
     def to_dict(self) -> Dict[str, Any]:
         return asdict(self)
@@ -67,6 +70,7 @@ class Metric:
     expression_nonportable: List[str] = field(default_factory=list)
     datasets_referenced: List[str] = field(default_factory=list)
     datatype: Optional[str] = None
+    synonyms: List[str] = field(default_factory=list)
 
     def to_dict(self) -> Dict[str, Any]:
         return asdict(self)
@@ -81,6 +85,7 @@ class Relationship:
     to_fields: List[str] = field(default_factory=list)
     description: Optional[str] = None
     cardinality: Optional[str] = None
+    synonyms: List[str] = field(default_factory=list)
 
     def to_dict(self) -> Dict[str, Any]:
         return asdict(self)

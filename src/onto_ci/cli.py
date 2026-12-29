@@ -13,6 +13,7 @@ from .diff import diff_models
 from .loaders import load_file
 from .model import Model
 from .reporters import summary, to_json, to_markdown, to_table, to_mermaid
+from .workbench import Workbench, run_eval
 
 
 def _read_text(path):
@@ -90,6 +91,46 @@ def cmd_report(args):
     return 0
 
 
+def cmd_ask(args):
+    wb = Workbench(args.ontology, args.db)
+    try:
+        res = wb.ask(args.question)
+    finally:
+        wb.close()
+    if args.json:
+        print(json.dumps(res.to_dict(), indent=2, ensure_ascii=False))
+    else:
+        print(res.answer_text)
+        if res.generated_sql:
+            print(f"SQL: {res.generated_sql}")
+        if res.matched_terms:
+            terms = ", ".join(f"{t['term']} -> {t['name']}" for t in res.matched_terms)
+            print(f"Terms: {terms}")
+        if res.refusal_reason:
+            print(f"Refusal: {res.refusal_reason}")
+    return 0 if res.supported else 1
+
+
+def cmd_eval(args):
+    result = run_eval(args.ontology, args.db, args.cases)
+    if args.out:
+        with open(args.out, "w", encoding="utf-8") as f:
+            json.dump(result, f, indent=2, ensure_ascii=False)
+    if args.json or args.out:
+        print(json.dumps(result, indent=2, ensure_ascii=False))
+    else:
+        for mode in ("ontology", "schema_only"):
+            m = result[mode]
+            print(f"{mode}: {m['correct']}/{m['total']} accuracy={m['accuracy']}")
+    return 0
+
+
+def cmd_serve(args):
+    from .mcp_server import serve_stdio
+    serve_stdio(args.ontology, args.db)
+    return 0
+
+
 def cmd_list_checks(args):
     for c in list_checks():
         print(f"{c['id']:<32} {c['severity']:<9} {c['description']}")
@@ -119,6 +160,26 @@ def main(argv=None):
 
     p_list = sub.add_parser("list-checks", help="List checks")
     p_list.set_defaults(func=cmd_list_checks)
+
+    p_ask = sub.add_parser("ask", help="Ask a question")
+    p_ask.add_argument("question")
+    p_ask.add_argument("--ontology", required=True)
+    p_ask.add_argument("--db", required=True)
+    p_ask.add_argument("--json", action="store_true")
+    p_ask.set_defaults(func=cmd_ask)
+
+    p_eval = sub.add_parser("eval", help="Run eval suite")
+    p_eval.add_argument("--ontology", required=True)
+    p_eval.add_argument("--db", required=True)
+    p_eval.add_argument("--cases", required=True)
+    p_eval.add_argument("--json", action="store_true")
+    p_eval.add_argument("--out", default=None)
+    p_eval.set_defaults(func=cmd_eval)
+
+    p_serve = sub.add_parser("serve", help="Run MCP stdio server")
+    p_serve.add_argument("--ontology", required=True)
+    p_serve.add_argument("--db", required=True)
+    p_serve.set_defaults(func=cmd_serve)
 
     args = parser.parse_args(argv)
     rc = args.func(args)

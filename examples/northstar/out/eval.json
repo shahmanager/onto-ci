@@ -1,0 +1,558 @@
+{
+  "ontology": {
+    "total": 30,
+    "correct": 30,
+    "accuracy": 1.0,
+    "refusal_total": 4,
+    "refusal_correct": 4,
+    "refusal_accuracy": 1.0,
+    "answer_total": 26,
+    "answer_correct": 26,
+    "answer_accuracy": 1.0,
+    "by_category": {
+      "scalar": {
+        "total": 5,
+        "correct": 5
+      },
+      "grouped": {
+        "total": 5,
+        "correct": 5
+      },
+      "topn": {
+        "total": 4,
+        "correct": 4
+      },
+      "time": {
+        "total": 4,
+        "correct": 4
+      },
+      "filter": {
+        "total": 8,
+        "correct": 8
+      },
+      "unsupported": {
+        "total": 4,
+        "correct": 4
+      }
+    }
+  },
+  "schema_only": {
+    "total": 30,
+    "correct": 4,
+    "accuracy": 0.1333,
+    "refusal_total": 4,
+    "refusal_correct": 4,
+    "refusal_accuracy": 1.0,
+    "answer_total": 26,
+    "answer_correct": 0,
+    "answer_accuracy": 0.0,
+    "by_category": {
+      "scalar": {
+        "total": 5,
+        "correct": 0
+      },
+      "grouped": {
+        "total": 5,
+        "correct": 0
+      },
+      "topn": {
+        "total": 4,
+        "correct": 0
+      },
+      "time": {
+        "total": 4,
+        "correct": 0
+      },
+      "filter": {
+        "total": 8,
+        "correct": 0
+      },
+      "unsupported": {
+        "total": 4,
+        "correct": 4
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "q01",
+      "mode": "ontology",
+      "supported": true,
+      "correct": true,
+      "generated_sql": "SELECT SUM(order_items.quantity * order_items.unit_price * (1 - order_items.discount_pct)) AS net_revenue FROM order_items AS order_items",
+      "refusal_reason": null
+    },
+    {
+      "id": "q02",
+      "mode": "ontology",
+      "supported": true,
+      "correct": true,
+      "generated_sql": "SELECT COUNT(DISTINCT orders.order_id) AS order_count FROM orders AS orders",
+      "refusal_reason": null
+    },
+    {
+      "id": "q03",
+      "mode": "ontology",
+      "supported": true,
+      "correct": true,
+      "generated_sql": "SELECT SUM(order_items.quantity * order_items.unit_price * (1 - order_items.discount_pct)) / COUNT(DISTINCT orders.order_id) AS average_order_value FROM order_items AS order_items JOIN orders AS orders ON order_items.order_id = orders.order_id",
+      "refusal_reason": null
+    },
+    {
+      "id": "q04",
+      "mode": "ontology",
+      "supported": true,
+      "correct": true,
+      "generated_sql": "SELECT SUM(order_items.quantity) AS units_sold FROM order_items AS order_items",
+      "refusal_reason": null
+    },
+    {
+      "id": "q05",
+      "mode": "ontology",
+      "supported": true,
+      "correct": true,
+      "generated_sql": "SELECT COUNT(DISTINCT orders.customer_id) AS buying_customers FROM orders AS orders",
+      "refusal_reason": null
+    },
+    {
+      "id": "q06",
+      "mode": "ontology",
+      "supported": true,
+      "correct": true,
+      "generated_sql": "SELECT categories.category_name AS category_name, SUM(order_items.quantity * order_items.unit_price * (1 - order_items.discount_pct)) AS net_revenue FROM categories AS categories JOIN products AS products ON products.category_id = categories.category_id JOIN order_items AS order_items ON order_items.product_id = products.product_id GROUP BY categories.category_name ORDER BY SUM(order_items.quantity * order_items.unit_price * (1 - order_items.discount_pct)) DESC",
+      "refusal_reason": null
+    },
+    {
+      "id": "q07",
+      "mode": "ontology",
+      "supported": true,
+      "correct": true,
+      "generated_sql": "SELECT regions.region_name AS region_name, SUM(order_items.quantity * order_items.unit_price * (1 - order_items.discount_pct)) AS net_revenue FROM order_items AS order_items JOIN orders AS orders ON order_items.order_id = orders.order_id JOIN customers AS customers ON orders.customer_id = customers.customer_id JOIN regions AS regions ON customers.region_id = regions.region_id GROUP BY regions.region_name ORDER BY SUM(order_items.quantity * order_items.unit_price * (1 - order_items.discount_pct)) DESC",
+      "refusal_reason": null
+    },
+    {
+      "id": "q08",
+      "mode": "ontology",
+      "supported": true,
+      "correct": true,
+      "generated_sql": "SELECT products.product_name AS product_name, SUM(order_items.quantity) AS units_sold FROM order_items AS order_items JOIN products AS products ON order_items.product_id = products.product_id GROUP BY products.product_name ORDER BY SUM(order_items.quantity) DESC",
+      "refusal_reason": null
+    },
+    {
+      "id": "q09",
+      "mode": "ontology",
+      "supported": true,
+      "correct": true,
+      "generated_sql": "SELECT orders.channel AS channel, COUNT(DISTINCT orders.order_id) AS order_count FROM orders AS orders GROUP BY orders.channel ORDER BY COUNT(DISTINCT orders.order_id) DESC",
+      "refusal_reason": null
+    },
+    {
+      "id": "q10",
+      "mode": "ontology",
+      "supported": true,
+      "correct": true,
+      "generated_sql": "SELECT customers.segment AS segment, COUNT(DISTINCT orders.customer_id) AS buying_customers FROM customers AS customers JOIN orders AS orders ON orders.customer_id = customers.customer_id GROUP BY customers.segment ORDER BY COUNT(DISTINCT orders.customer_id) DESC",
+      "refusal_reason": null
+    },
+    {
+      "id": "q11",
+      "mode": "ontology",
+      "supported": true,
+      "correct": true,
+      "generated_sql": "SELECT categories.category_name AS category_name, SUM(order_items.quantity * order_items.unit_price * (1 - order_items.discount_pct)) AS net_revenue FROM categories AS categories JOIN products AS products ON products.category_id = categories.category_id JOIN order_items AS order_items ON order_items.product_id = products.product_id GROUP BY categories.category_name ORDER BY SUM(order_items.quantity * order_items.unit_price * (1 - order_items.discount_pct)) DESC LIMIT 5",
+      "refusal_reason": null
+    },
+    {
+      "id": "q12",
+      "mode": "ontology",
+      "supported": true,
+      "correct": true,
+      "generated_sql": "SELECT products.product_name AS product_name, SUM(order_items.quantity) AS units_sold FROM order_items AS order_items JOIN products AS products ON order_items.product_id = products.product_id GROUP BY products.product_name ORDER BY SUM(order_items.quantity) DESC LIMIT 3",
+      "refusal_reason": null
+    },
+    {
+      "id": "q13",
+      "mode": "ontology",
+      "supported": true,
+      "correct": true,
+      "generated_sql": "SELECT regions.region_name AS region_name, SUM(order_items.quantity * order_items.unit_price * (1 - order_items.discount_pct)) AS net_revenue FROM order_items AS order_items JOIN orders AS orders ON order_items.order_id = orders.order_id JOIN customers AS customers ON orders.customer_id = customers.customer_id JOIN regions AS regions ON customers.region_id = regions.region_id GROUP BY regions.region_name ORDER BY SUM(order_items.quantity * order_items.unit_price * (1 - order_items.discount_pct)) ASC LIMIT 3",
+      "refusal_reason": null
+    },
+    {
+      "id": "q14",
+      "mode": "ontology",
+      "supported": true,
+      "correct": true,
+      "generated_sql": "SELECT customers.full_name AS full_name, SUM(order_items.quantity * order_items.unit_price * (1 - order_items.discount_pct)) AS net_revenue FROM customers AS customers JOIN orders AS orders ON orders.customer_id = customers.customer_id JOIN order_items AS order_items ON order_items.order_id = orders.order_id GROUP BY customers.full_name ORDER BY SUM(order_items.quantity * order_items.unit_price * (1 - order_items.discount_pct)) DESC LIMIT 5",
+      "refusal_reason": null
+    },
+    {
+      "id": "q15",
+      "mode": "ontology",
+      "supported": true,
+      "correct": true,
+      "generated_sql": "SELECT strftime('%Y', orders.order_date) AS order_year, SUM(order_items.quantity * order_items.unit_price * (1 - order_items.discount_pct)) AS net_revenue FROM order_items AS order_items JOIN orders AS orders ON order_items.order_id = orders.order_id GROUP BY strftime('%Y', orders.order_date) ORDER BY SUM(order_items.quantity * order_items.unit_price * (1 - order_items.discount_pct)) DESC",
+      "refusal_reason": null
+    },
+    {
+      "id": "q16",
+      "mode": "ontology",
+      "supported": true,
+      "correct": true,
+      "generated_sql": "SELECT strftime('%Y-%m', orders.order_date) AS order_month, SUM(order_items.quantity * order_items.unit_price * (1 - order_items.discount_pct)) AS net_revenue FROM order_items AS order_items JOIN orders AS orders ON order_items.order_id = orders.order_id WHERE strftime('%Y', orders.order_date) = '2024' GROUP BY strftime('%Y-%m', orders.order_date) ORDER BY SUM(order_items.quantity * order_items.unit_price * (1 - order_items.discount_pct)) DESC",
+      "refusal_reason": null
+    },
+    {
+      "id": "q17",
+      "mode": "ontology",
+      "supported": true,
+      "correct": true,
+      "generated_sql": "SELECT strftime('%Y-%m', orders.order_date) AS order_month, SUM(order_items.quantity) AS units_sold FROM order_items AS order_items JOIN orders AS orders ON order_items.order_id = orders.order_id GROUP BY strftime('%Y-%m', orders.order_date) ORDER BY SUM(order_items.quantity) DESC",
+      "refusal_reason": null
+    },
+    {
+      "id": "q18",
+      "mode": "ontology",
+      "supported": true,
+      "correct": true,
+      "generated_sql": "SELECT strftime('%Y', orders.order_date) AS order_year, COUNT(DISTINCT orders.order_id) AS order_count FROM orders AS orders GROUP BY strftime('%Y', orders.order_date) ORDER BY COUNT(DISTINCT orders.order_id) DESC",
+      "refusal_reason": null
+    },
+    {
+      "id": "q19",
+      "mode": "ontology",
+      "supported": true,
+      "correct": true,
+      "generated_sql": "SELECT SUM(order_items.quantity * order_items.unit_price * (1 - order_items.discount_pct)) AS net_revenue FROM order_items AS order_items JOIN orders AS orders ON order_items.order_id = orders.order_id WHERE strftime('%Y', orders.order_date) = '2024'",
+      "refusal_reason": null
+    },
+    {
+      "id": "q20",
+      "mode": "ontology",
+      "supported": true,
+      "correct": true,
+      "generated_sql": "SELECT SUM(order_items.quantity * order_items.unit_price * (1 - order_items.discount_pct)) AS net_revenue FROM customers AS customers JOIN orders AS orders ON orders.customer_id = customers.customer_id JOIN order_items AS order_items ON order_items.order_id = orders.order_id WHERE customers.segment = 'Enterprise'",
+      "refusal_reason": null
+    },
+    {
+      "id": "q21",
+      "mode": "ontology",
+      "supported": true,
+      "correct": true,
+      "generated_sql": "SELECT SUM(order_items.quantity * order_items.unit_price * (1 - order_items.discount_pct)) AS net_revenue FROM order_items AS order_items JOIN orders AS orders ON order_items.order_id = orders.order_id JOIN customers AS customers ON orders.customer_id = customers.customer_id JOIN regions AS regions ON customers.region_id = regions.region_id WHERE regions.region_name = 'North'",
+      "refusal_reason": null
+    },
+    {
+      "id": "q22",
+      "mode": "ontology",
+      "supported": true,
+      "correct": true,
+      "generated_sql": "SELECT SUM(order_items.quantity * order_items.unit_price * (1 - order_items.discount_pct)) AS net_revenue FROM categories AS categories JOIN products AS products ON products.category_id = categories.category_id JOIN order_items AS order_items ON order_items.product_id = products.product_id WHERE categories.category_name = 'Electronics'",
+      "refusal_reason": null
+    },
+    {
+      "id": "q23",
+      "mode": "ontology",
+      "supported": true,
+      "correct": true,
+      "generated_sql": "SELECT SUM(order_items.quantity * order_items.unit_price * (1 - order_items.discount_pct)) AS net_revenue FROM order_items AS order_items JOIN orders AS orders ON order_items.order_id = orders.order_id WHERE orders.channel = 'online'",
+      "refusal_reason": null
+    },
+    {
+      "id": "q24",
+      "mode": "ontology",
+      "supported": true,
+      "correct": true,
+      "generated_sql": "SELECT SUM(order_items.quantity * order_items.unit_price * (1 - order_items.discount_pct)) AS net_revenue FROM customers AS customers JOIN orders AS orders ON orders.customer_id = customers.customer_id JOIN order_items AS order_items ON order_items.order_id = orders.order_id JOIN regions AS regions ON customers.region_id = regions.region_id WHERE regions.region_name = 'North' AND customers.segment = 'Enterprise' AND strftime('%Y', orders.order_date) = '2024'",
+      "refusal_reason": null
+    },
+    {
+      "id": "q25",
+      "mode": "ontology",
+      "supported": true,
+      "correct": true,
+      "generated_sql": "SELECT SUM(order_items.quantity) AS units_sold FROM categories AS categories JOIN products AS products ON products.category_id = categories.category_id JOIN order_items AS order_items ON order_items.product_id = products.product_id JOIN orders AS orders ON order_items.order_id = orders.order_id WHERE categories.category_name = 'Electronics' AND strftime('%Y', orders.order_date) = '2024'",
+      "refusal_reason": null
+    },
+    {
+      "id": "q26",
+      "mode": "ontology",
+      "supported": true,
+      "correct": true,
+      "generated_sql": "SELECT COUNT(DISTINCT orders.order_id) AS order_count FROM orders AS orders WHERE orders.channel = 'online' AND strftime('%Y', orders.order_date) = '2024'",
+      "refusal_reason": null
+    },
+    {
+      "id": "q27",
+      "mode": "ontology",
+      "supported": false,
+      "correct": true,
+      "generated_sql": "",
+      "refusal_reason": "Unsupported or unrecognized concept: profit. Supported metrics: net_revenue, order_count, average_order_value, units_sold, buying_customers. Supported dimensions: category_id, category_name, channel, customer_id, discount_pct, email, full_name, order_date, order_id, order_month, order_year, product_id, product_name, quantity, region_id, region_name, segment, signup_date, unit_price."
+    },
+    {
+      "id": "q28",
+      "mode": "ontology",
+      "supported": false,
+      "correct": true,
+      "generated_sql": "",
+      "refusal_reason": "Unsupported or unrecognized concept: refund. Supported metrics: net_revenue, order_count, average_order_value, units_sold, buying_customers. Supported dimensions: category_id, category_name, channel, customer_id, discount_pct, email, full_name, order_date, order_id, order_month, order_year, product_id, product_name, quantity, region_id, region_name, segment, signup_date, unit_price."
+    },
+    {
+      "id": "q29",
+      "mode": "ontology",
+      "supported": false,
+      "correct": true,
+      "generated_sql": "",
+      "refusal_reason": "Unsupported or unrecognized concept: ad spend. Supported metrics: net_revenue, order_count, average_order_value, units_sold, buying_customers. Supported dimensions: category_id, category_name, channel, customer_id, discount_pct, email, full_name, order_date, order_id, order_month, order_year, product_id, product_name, quantity, region_id, region_name, segment, signup_date, unit_price."
+    },
+    {
+      "id": "q30",
+      "mode": "ontology",
+      "supported": false,
+      "correct": true,
+      "generated_sql": "",
+      "refusal_reason": "Unsupported or unrecognized concept: active customers. Supported metrics: net_revenue, order_count, average_order_value, units_sold, buying_customers. Supported dimensions: category_id, category_name, channel, customer_id, discount_pct, email, full_name, order_date, order_id, order_month, order_year, product_id, product_name, quantity, region_id, region_name, segment, signup_date, unit_price."
+    },
+    {
+      "id": "q01",
+      "mode": "schema_only",
+      "supported": false,
+      "correct": false,
+      "generated_sql": "",
+      "refusal_reason": "Unsupported or unrecognized concept: revenue. Supported metrics: . Supported dimensions: category_id, category_name, channel, customer_id, discount_pct, email, full_name, order_date, order_id, product_id, product_name, quantity, region_id, region_name, segment, signup_date, unit_price."
+    },
+    {
+      "id": "q02",
+      "mode": "schema_only",
+      "supported": false,
+      "correct": false,
+      "generated_sql": "",
+      "refusal_reason": "Unsupported or unrecognized concept: orders. Supported metrics: . Supported dimensions: category_id, category_name, channel, customer_id, discount_pct, email, full_name, order_date, order_id, product_id, product_name, quantity, region_id, region_name, segment, signup_date, unit_price."
+    },
+    {
+      "id": "q03",
+      "mode": "schema_only",
+      "supported": false,
+      "correct": false,
+      "generated_sql": "",
+      "refusal_reason": "Unsupported or unrecognized concept: average order value. Supported metrics: . Supported dimensions: category_id, category_name, channel, customer_id, discount_pct, email, full_name, order_date, order_id, product_id, product_name, quantity, region_id, region_name, segment, signup_date, unit_price."
+    },
+    {
+      "id": "q04",
+      "mode": "schema_only",
+      "supported": false,
+      "correct": false,
+      "generated_sql": "",
+      "refusal_reason": "Unsupported or unrecognized concept: units sold. Supported metrics: . Supported dimensions: category_id, category_name, channel, customer_id, discount_pct, email, full_name, order_date, order_id, product_id, product_name, quantity, region_id, region_name, segment, signup_date, unit_price."
+    },
+    {
+      "id": "q05",
+      "mode": "schema_only",
+      "supported": false,
+      "correct": false,
+      "generated_sql": "",
+      "refusal_reason": "Unsupported or unrecognized concept: buying customers. Supported metrics: . Supported dimensions: category_id, category_name, channel, customer_id, discount_pct, email, full_name, order_date, order_id, product_id, product_name, quantity, region_id, region_name, segment, signup_date, unit_price."
+    },
+    {
+      "id": "q06",
+      "mode": "schema_only",
+      "supported": false,
+      "correct": false,
+      "generated_sql": "",
+      "refusal_reason": "Unsupported or unrecognized concept: net revenue category. Supported metrics: . Supported dimensions: category_id, category_name, channel, customer_id, discount_pct, email, full_name, order_date, order_id, product_id, product_name, quantity, region_id, region_name, segment, signup_date, unit_price."
+    },
+    {
+      "id": "q07",
+      "mode": "schema_only",
+      "supported": false,
+      "correct": false,
+      "generated_sql": "",
+      "refusal_reason": "Unsupported or unrecognized concept: revenue region. Supported metrics: . Supported dimensions: category_id, category_name, channel, customer_id, discount_pct, email, full_name, order_date, order_id, product_id, product_name, quantity, region_id, region_name, segment, signup_date, unit_price."
+    },
+    {
+      "id": "q08",
+      "mode": "schema_only",
+      "supported": false,
+      "correct": false,
+      "generated_sql": "",
+      "refusal_reason": "Unsupported or unrecognized concept: units sold product. Supported metrics: . Supported dimensions: category_id, category_name, channel, customer_id, discount_pct, email, full_name, order_date, order_id, product_id, product_name, quantity, region_id, region_name, segment, signup_date, unit_price."
+    },
+    {
+      "id": "q09",
+      "mode": "schema_only",
+      "supported": false,
+      "correct": false,
+      "generated_sql": "",
+      "refusal_reason": "Unsupported or unrecognized concept: orders. Supported metrics: . Supported dimensions: category_id, category_name, channel, customer_id, discount_pct, email, full_name, order_date, order_id, product_id, product_name, quantity, region_id, region_name, segment, signup_date, unit_price."
+    },
+    {
+      "id": "q10",
+      "mode": "schema_only",
+      "supported": false,
+      "correct": false,
+      "generated_sql": "",
+      "refusal_reason": "Unsupported or unrecognized concept: buying customers. Supported metrics: . Supported dimensions: category_id, category_name, channel, customer_id, discount_pct, email, full_name, order_date, order_id, product_id, product_name, quantity, region_id, region_name, segment, signup_date, unit_price."
+    },
+    {
+      "id": "q11",
+      "mode": "schema_only",
+      "supported": false,
+      "correct": false,
+      "generated_sql": "",
+      "refusal_reason": "Unsupported or unrecognized concept: categories revenue. Supported metrics: . Supported dimensions: category_id, category_name, channel, customer_id, discount_pct, email, full_name, order_date, order_id, product_id, product_name, quantity, region_id, region_name, segment, signup_date, unit_price."
+    },
+    {
+      "id": "q12",
+      "mode": "schema_only",
+      "supported": false,
+      "correct": false,
+      "generated_sql": "",
+      "refusal_reason": "Unsupported or unrecognized concept: products units sold. Supported metrics: . Supported dimensions: category_id, category_name, channel, customer_id, discount_pct, email, full_name, order_date, order_id, product_id, product_name, quantity, region_id, region_name, segment, signup_date, unit_price."
+    },
+    {
+      "id": "q13",
+      "mode": "schema_only",
+      "supported": false,
+      "correct": false,
+      "generated_sql": "",
+      "refusal_reason": "Unsupported or unrecognized concept: regions revenue. Supported metrics: . Supported dimensions: category_id, category_name, channel, customer_id, discount_pct, email, full_name, order_date, order_id, product_id, product_name, quantity, region_id, region_name, segment, signup_date, unit_price."
+    },
+    {
+      "id": "q14",
+      "mode": "schema_only",
+      "supported": false,
+      "correct": false,
+      "generated_sql": "",
+      "refusal_reason": "Unsupported or unrecognized concept: customers revenue. Supported metrics: . Supported dimensions: category_id, category_name, channel, customer_id, discount_pct, email, full_name, order_date, order_id, product_id, product_name, quantity, region_id, region_name, segment, signup_date, unit_price."
+    },
+    {
+      "id": "q15",
+      "mode": "schema_only",
+      "supported": false,
+      "correct": false,
+      "generated_sql": "",
+      "refusal_reason": "Unsupported or unrecognized concept: revenue year. Supported metrics: . Supported dimensions: category_id, category_name, channel, customer_id, discount_pct, email, full_name, order_date, order_id, product_id, product_name, quantity, region_id, region_name, segment, signup_date, unit_price."
+    },
+    {
+      "id": "q16",
+      "mode": "schema_only",
+      "supported": false,
+      "correct": false,
+      "generated_sql": "",
+      "refusal_reason": "Unsupported or unrecognized concept: revenue month. Supported metrics: . Supported dimensions: category_id, category_name, channel, customer_id, discount_pct, email, full_name, order_date, order_id, product_id, product_name, quantity, region_id, region_name, segment, signup_date, unit_price."
+    },
+    {
+      "id": "q17",
+      "mode": "schema_only",
+      "supported": false,
+      "correct": false,
+      "generated_sql": "",
+      "refusal_reason": "Unsupported or unrecognized concept: units sold month. Supported metrics: . Supported dimensions: category_id, category_name, channel, customer_id, discount_pct, email, full_name, order_date, order_id, product_id, product_name, quantity, region_id, region_name, segment, signup_date, unit_price."
+    },
+    {
+      "id": "q18",
+      "mode": "schema_only",
+      "supported": false,
+      "correct": false,
+      "generated_sql": "",
+      "refusal_reason": "Unsupported or unrecognized concept: orders year. Supported metrics: . Supported dimensions: category_id, category_name, channel, customer_id, discount_pct, email, full_name, order_date, order_id, product_id, product_name, quantity, region_id, region_name, segment, signup_date, unit_price."
+    },
+    {
+      "id": "q19",
+      "mode": "schema_only",
+      "supported": false,
+      "correct": false,
+      "generated_sql": "",
+      "refusal_reason": "Unsupported or unrecognized concept: revenue. Supported metrics: . Supported dimensions: category_id, category_name, channel, customer_id, discount_pct, email, full_name, order_date, order_id, product_id, product_name, quantity, region_id, region_name, segment, signup_date, unit_price."
+    },
+    {
+      "id": "q20",
+      "mode": "schema_only",
+      "supported": false,
+      "correct": false,
+      "generated_sql": "",
+      "refusal_reason": "Unsupported or unrecognized concept: revenue customers. Supported metrics: . Supported dimensions: category_id, category_name, channel, customer_id, discount_pct, email, full_name, order_date, order_id, product_id, product_name, quantity, region_id, region_name, segment, signup_date, unit_price."
+    },
+    {
+      "id": "q21",
+      "mode": "schema_only",
+      "supported": false,
+      "correct": false,
+      "generated_sql": "",
+      "refusal_reason": "Unsupported or unrecognized concept: revenue region. Supported metrics: . Supported dimensions: category_id, category_name, channel, customer_id, discount_pct, email, full_name, order_date, order_id, product_id, product_name, quantity, region_id, region_name, segment, signup_date, unit_price."
+    },
+    {
+      "id": "q22",
+      "mode": "schema_only",
+      "supported": false,
+      "correct": false,
+      "generated_sql": "",
+      "refusal_reason": "Unsupported or unrecognized concept: revenue category. Supported metrics: . Supported dimensions: category_id, category_name, channel, customer_id, discount_pct, email, full_name, order_date, order_id, product_id, product_name, quantity, region_id, region_name, segment, signup_date, unit_price."
+    },
+    {
+      "id": "q23",
+      "mode": "schema_only",
+      "supported": false,
+      "correct": false,
+      "generated_sql": "",
+      "refusal_reason": "Unsupported or unrecognized concept: revenue. Supported metrics: . Supported dimensions: category_id, category_name, channel, customer_id, discount_pct, email, full_name, order_date, order_id, product_id, product_name, quantity, region_id, region_name, segment, signup_date, unit_price."
+    },
+    {
+      "id": "q24",
+      "mode": "schema_only",
+      "supported": false,
+      "correct": false,
+      "generated_sql": "",
+      "refusal_reason": "Unsupported or unrecognized concept: revenue customers region. Supported metrics: . Supported dimensions: category_id, category_name, channel, customer_id, discount_pct, email, full_name, order_date, order_id, product_id, product_name, quantity, region_id, region_name, segment, signup_date, unit_price."
+    },
+    {
+      "id": "q25",
+      "mode": "schema_only",
+      "supported": false,
+      "correct": false,
+      "generated_sql": "",
+      "refusal_reason": "Unsupported or unrecognized concept: units sold. Supported metrics: . Supported dimensions: category_id, category_name, channel, customer_id, discount_pct, email, full_name, order_date, order_id, product_id, product_name, quantity, region_id, region_name, segment, signup_date, unit_price."
+    },
+    {
+      "id": "q26",
+      "mode": "schema_only",
+      "supported": false,
+      "correct": false,
+      "generated_sql": "",
+      "refusal_reason": "Unsupported or unrecognized concept: orders. Supported metrics: . Supported dimensions: category_id, category_name, channel, customer_id, discount_pct, email, full_name, order_date, order_id, product_id, product_name, quantity, region_id, region_name, segment, signup_date, unit_price."
+    },
+    {
+      "id": "q27",
+      "mode": "schema_only",
+      "supported": false,
+      "correct": true,
+      "generated_sql": "",
+      "refusal_reason": "Unsupported or unrecognized concept: profit. Supported metrics: . Supported dimensions: category_id, category_name, channel, customer_id, discount_pct, email, full_name, order_date, order_id, product_id, product_name, quantity, region_id, region_name, segment, signup_date, unit_price."
+    },
+    {
+      "id": "q28",
+      "mode": "schema_only",
+      "supported": false,
+      "correct": true,
+      "generated_sql": "",
+      "refusal_reason": "Unsupported or unrecognized concept: refund. Supported metrics: . Supported dimensions: category_id, category_name, channel, customer_id, discount_pct, email, full_name, order_date, order_id, product_id, product_name, quantity, region_id, region_name, segment, signup_date, unit_price."
+    },
+    {
+      "id": "q29",
+      "mode": "schema_only",
+      "supported": false,
+      "correct": true,
+      "generated_sql": "",
+      "refusal_reason": "Unsupported or unrecognized concept: ad spend. Supported metrics: . Supported dimensions: category_id, category_name, channel, customer_id, discount_pct, email, full_name, order_date, order_id, product_id, product_name, quantity, region_id, region_name, segment, signup_date, unit_price."
+    },
+    {
+      "id": "q30",
+      "mode": "schema_only",
+      "supported": false,
+      "correct": true,
+      "generated_sql": "",
+      "refusal_reason": "Unsupported or unrecognized concept: active customers. Supported metrics: . Supported dimensions: category_id, category_name, channel, customer_id, discount_pct, email, full_name, order_date, order_id, product_id, product_name, quantity, region_id, region_name, segment, signup_date, unit_price."
+    }
+  ]
+}

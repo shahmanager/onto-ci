@@ -19,7 +19,7 @@
 
 # Apache Ossie - Core Metadata Specification
 
-> **DRAFT version** — in development, schema may change before 0.3.0 is released.
+> **DRAFT version** - in development, schema may change before 0.3.0 is released.
 
 **Version:** 0.3.0.dev0
 

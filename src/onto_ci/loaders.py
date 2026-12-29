@@ -174,11 +174,18 @@ def load_ossie(path: str, text: str) -> Model:
             else:
                 uk_norm.append([str(k)])
         desc = ds.get("description")
-        datasets.append(Dataset(name=str(dname), source=source_str, primary_key=pk, unique_keys=uk_norm, description=safe_str(desc)))
+        ds_synonyms = []
+        ai = ds.get("ai_context")
+        if isinstance(ai, dict):
+            syn = ai.get("synonyms")
+            if isinstance(syn, list):
+                ds_synonyms = [str(x) for x in syn]
+        datasets.append(Dataset(name=str(dname), source=source_str, primary_key=pk, unique_keys=uk_norm, description=safe_str(desc), synonyms=ds_synonyms))
 
         # concept per dataset
-        synonyms = []
-        ai = ds.get("ai_context")
+        synonyms = ds_synonyms
+        if not isinstance(ai, dict):
+            ai = ds.get("ai_context")
         if isinstance(ai, dict):
             syn = ai.get("synonyms")
             if isinstance(syn, list):
@@ -206,6 +213,13 @@ def load_ossie(path: str, text: str) -> Model:
             np_list = _ossie_nonportable_list(expr)
             dim = fld.get("dimension")
             datatype = fld.get("datatype")
+            fdesc = fld.get("description")
+            fai = fld.get("ai_context")
+            fsyn = []
+            if isinstance(fai, dict):
+                fs = fai.get("synonyms")
+                if isinstance(fs, list):
+                    fsyn = [str(x) for x in fs]
             fields.append(Field(
                 dataset=str(dname),
                 name=str(fname),
@@ -213,6 +227,8 @@ def load_ossie(path: str, text: str) -> Model:
                 expression_nonportable=np_list,
                 dimension=dim,
                 datatype=safe_str(datatype),
+                description=safe_str(fdesc),
+                synonyms=fsyn,
             ))
 
         # dataset-scoped metrics
@@ -225,6 +241,12 @@ def load_ossie(path: str, text: str) -> Model:
             np_list = _ossie_nonportable_list(expr)
             desc_m = m.get("description")
             datatype = m.get("datatype")
+            mai = m.get("ai_context")
+            msyn = []
+            if isinstance(mai, dict):
+                ms = mai.get("synonyms")
+                if isinstance(ms, list):
+                    msyn = [str(x) for x in ms]
             # datasets referenced: this dataset
             metrics.append(Metric(
                 name=str(mname),
@@ -233,6 +255,7 @@ def load_ossie(path: str, text: str) -> Model:
                 expression_nonportable=np_list,
                 datasets_referenced=[str(dname)],
                 datatype=safe_str(datatype),
+                synonyms=msyn,
             ))
 
     # model-scoped metrics (root)
@@ -245,6 +268,12 @@ def load_ossie(path: str, text: str) -> Model:
         np_list = _ossie_nonportable_list(expr)
         desc_m = m.get("description")
         datatype = m.get("datatype")
+        mai = m.get("ai_context")
+        msyn = []
+        if isinstance(mai, dict):
+            ms = mai.get("synonyms")
+            if isinstance(ms, list):
+                msyn = [str(x) for x in ms]
         # parse datasets referenced from sql
         referenced = _parse_ossie_metric_refs(sql, [d.name for d in datasets])
         metrics.append(Metric(
@@ -254,6 +283,7 @@ def load_ossie(path: str, text: str) -> Model:
             expression_nonportable=np_list,
             datasets_referenced=referenced,
             datatype=safe_str(datatype),
+            synonyms=msyn,
         ))
 
     # relationships
@@ -273,14 +303,22 @@ def load_ossie(path: str, text: str) -> Model:
         from_cols = [str(x) for x in from_cols]
         to_cols = [str(x) for x in to_cols]
         card = rel.get("cardinality")
+        rdesc = rel.get("description")
+        rai = rel.get("ai_context")
+        rsyn = []
+        if isinstance(rai, dict):
+            rs = rai.get("synonyms")
+            if isinstance(rs, list):
+                rsyn = [str(x) for x in rs]
         relationships.append(Relationship(
             name=str(rname),
             from_dataset=str(from_ds),
             to_dataset=str(to_ds),
             from_fields=from_cols,
             to_fields=to_cols,
-            description=None,
+            description=safe_str(rdesc),
             cardinality=safe_str(card),
+            synonyms=rsyn,
         ))
 
     source = SourceFile(path=path, format="ossie", model_name=model_name, version=safe_str(version))

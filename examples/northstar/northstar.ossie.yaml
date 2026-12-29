@@ -1,0 +1,471 @@
+version: 0.3.0.dev0
+name: northstar
+description: Northstar Commerce curated ontology
+ai_context:
+  instructions: Use approved metrics and relationships for Northstar Commerce
+datasets:
+- name: regions
+  source: northstar.regions
+  primary_key:
+  - region_id
+  description: Geographic regions
+  ai_context:
+    synonyms:
+    - region
+    - regions
+    - area
+  fields:
+  - name: region_id
+    description: Region identifier
+    expression:
+      sql: region_id
+    datatype: Integer
+    dimension:
+      is_time: false
+    ai_context:
+      synonyms:
+      - region id
+  - name: region_name
+    description: Region name
+    expression:
+      sql: region_name
+    datatype: String
+    dimension:
+      is_time: false
+    ai_context:
+      synonyms:
+      - region
+      - regions
+      - region name
+      - area
+- name: customers
+  source: northstar.customers
+  primary_key:
+  - customer_id
+  description: Customers
+  ai_context:
+    synonyms:
+    - customer
+    - customers
+    - buyer
+    - buyers
+  fields:
+  - name: customer_id
+    description: Customer identifier
+    expression:
+      sql: customer_id
+    datatype: Integer
+    dimension:
+      is_time: false
+    ai_context:
+      synonyms:
+      - customer id
+  - name: full_name
+    description: Customer full name
+    expression:
+      sql: full_name
+    datatype: String
+    dimension:
+      is_time: false
+    ai_context:
+      synonyms:
+      - customer
+      - customers
+      - customer name
+      - customer full name
+      - buyer
+      - buyers
+      - buyer name
+  - name: email
+    description: Customer email
+    expression:
+      sql: email
+    datatype: String
+    dimension:
+      is_time: false
+    ai_context:
+      synonyms:
+      - email
+  - name: region_id
+    description: Customer region identifier
+    expression:
+      sql: region_id
+    datatype: Integer
+    dimension:
+      is_time: false
+    ai_context:
+      synonyms:
+      - region id
+  - name: segment
+    description: Customer segment
+    expression:
+      sql: segment
+    datatype: String
+    dimension:
+      is_time: false
+    ai_context:
+      synonyms:
+      - segment
+      - customer segment
+      - buyer segment
+  - name: signup_date
+    description: Customer signup date
+    expression:
+      sql: signup_date
+    datatype: Date
+    dimension:
+      is_time: true
+    ai_context:
+      synonyms:
+      - signup date
+- name: categories
+  source: northstar.categories
+  primary_key:
+  - category_id
+  description: Product categories
+  ai_context:
+    synonyms:
+    - category
+    - categories
+  fields:
+  - name: category_id
+    description: Category identifier
+    expression:
+      sql: category_id
+    datatype: Integer
+    dimension:
+      is_time: false
+    ai_context:
+      synonyms:
+      - category id
+  - name: category_name
+    description: Category name
+    expression:
+      sql: category_name
+    datatype: String
+    dimension:
+      is_time: false
+    ai_context:
+      synonyms:
+      - category
+      - categories
+      - category name
+- name: products
+  source: northstar.products
+  primary_key:
+  - product_id
+  description: Products
+  ai_context:
+    synonyms:
+    - product
+    - products
+    - item
+    - items
+  fields:
+  - name: product_id
+    description: Product identifier
+    expression:
+      sql: product_id
+    datatype: Integer
+    dimension:
+      is_time: false
+    ai_context:
+      synonyms:
+      - product id
+  - name: product_name
+    description: Product name
+    expression:
+      sql: product_name
+    datatype: String
+    dimension:
+      is_time: false
+    ai_context:
+      synonyms:
+      - product
+      - products
+      - product name
+  - name: category_id
+    description: Product category identifier
+    expression:
+      sql: category_id
+    datatype: Integer
+    dimension:
+      is_time: false
+    ai_context:
+      synonyms:
+      - category id
+  - name: unit_price
+    description: Product unit price
+    expression:
+      sql: unit_price
+    datatype: Decimal
+    dimension:
+      is_time: false
+    ai_context:
+      synonyms:
+      - price
+      - unit price
+- name: orders
+  source: northstar.orders
+  primary_key:
+  - order_id
+  description: Orders
+  ai_context:
+    synonyms:
+    - order
+    - orders
+    - purchase
+    - purchases
+  fields:
+  - name: order_id
+    description: Order identifier
+    expression:
+      sql: order_id
+    datatype: Integer
+    dimension:
+      is_time: false
+    ai_context:
+      synonyms:
+      - order id
+  - name: customer_id
+    description: Ordering customer identifier
+    expression:
+      sql: customer_id
+    datatype: Integer
+    dimension:
+      is_time: false
+    ai_context:
+      synonyms:
+      - customer id
+  - name: order_date
+    description: Order date
+    expression:
+      sql: order_date
+    datatype: Date
+    dimension:
+      is_time: true
+    ai_context:
+      synonyms:
+      - order date
+      - date
+      - year
+      - month
+  - name: channel
+    description: Order channel
+    expression:
+      sql: channel
+    datatype: String
+    dimension:
+      is_time: false
+    ai_context:
+      synonyms:
+      - channel
+      - order channel
+      - online
+      - store
+      - partner
+  - name: order_year
+    description: Order year
+    expression:
+      sql: strftime('%Y', order_date)
+    datatype: String
+    dimension:
+      is_time: true
+    ai_context:
+      synonyms:
+      - year
+      - order year
+      - by year
+  - name: order_month
+    description: Order month
+    expression:
+      sql: strftime('%Y-%m', order_date)
+    datatype: String
+    dimension:
+      is_time: true
+    ai_context:
+      synonyms:
+      - month
+      - order month
+      - by month
+- name: order_items
+  source: northstar.order_items
+  primary_key:
+  - order_id
+  - product_id
+  description: Order line items
+  ai_context:
+    synonyms:
+    - order item
+    - order items
+    - line item
+    - line items
+    - item
+    - items
+  fields:
+  - name: order_id
+    description: Line item order identifier
+    expression:
+      sql: order_id
+    datatype: Integer
+    dimension:
+      is_time: false
+    ai_context:
+      synonyms:
+      - order id
+  - name: product_id
+    description: Line item product identifier
+    expression:
+      sql: product_id
+    datatype: Integer
+    dimension:
+      is_time: false
+    ai_context:
+      synonyms:
+      - product id
+  - name: quantity
+    description: Quantity sold
+    expression:
+      sql: quantity
+    datatype: Integer
+    dimension:
+      is_time: false
+    ai_context:
+      synonyms:
+      - quantity
+  - name: unit_price
+    description: Line item unit price
+    expression:
+      sql: unit_price
+    datatype: Decimal
+    dimension:
+      is_time: false
+    ai_context:
+      synonyms:
+      - price
+      - unit price
+  - name: discount_pct
+    description: Discount percentage
+    expression:
+      sql: discount_pct
+    datatype: Decimal
+    dimension:
+      is_time: false
+    ai_context:
+      synonyms:
+      - discount
+      - discount pct
+relationships:
+- name: order_items_to_orders
+  from: order_items
+  to: orders
+  from_columns:
+  - order_id
+  to_columns:
+  - order_id
+  cardinality: many-to-one
+  description: Each line item belongs to one order
+  ai_context:
+    synonyms:
+    - order
+- name: order_items_to_products
+  from: order_items
+  to: products
+  from_columns:
+  - product_id
+  to_columns:
+  - product_id
+  cardinality: many-to-one
+  description: Each line item references one product
+  ai_context:
+    synonyms:
+    - product
+- name: products_to_categories
+  from: products
+  to: categories
+  from_columns:
+  - category_id
+  to_columns:
+  - category_id
+  cardinality: many-to-one
+  description: Each product belongs to one category
+  ai_context:
+    synonyms:
+    - category
+- name: orders_to_customers
+  from: orders
+  to: customers
+  from_columns:
+  - customer_id
+  to_columns:
+  - customer_id
+  cardinality: many-to-one
+  description: Each order is placed by one customer
+  ai_context:
+    synonyms:
+    - customer
+- name: customers_to_regions
+  from: customers
+  to: regions
+  from_columns:
+  - region_id
+  to_columns:
+  - region_id
+  cardinality: many-to-one
+  description: Each customer belongs to one region
+  ai_context:
+    synonyms:
+    - region
+metrics:
+- name: net_revenue
+  description: Net revenue after discounts
+  expression:
+    sql: SUM(order_items.quantity * order_items.unit_price * (1 - order_items.discount_pct))
+  datatype: Decimal
+  ai_context:
+    synonyms:
+    - revenue
+    - sales
+    - turnover
+    - net revenue
+- name: order_count
+  description: Count of distinct orders
+  expression:
+    sql: COUNT(DISTINCT orders.order_id)
+  datatype: Integer
+  ai_context:
+    synonyms:
+    - orders
+    - order count
+    - number of orders
+- name: average_order_value
+  description: Net revenue divided by distinct order count
+  expression:
+    sql: SUM(order_items.quantity * order_items.unit_price * (1 - order_items.discount_pct)) / COUNT(DISTINCT orders.order_id)
+  datatype: Decimal
+  ai_context:
+    synonyms:
+    - average order value
+    - AOV
+    - avg order value
+- name: units_sold
+  description: Total units sold
+  expression:
+    sql: SUM(order_items.quantity)
+  datatype: Integer
+  ai_context:
+    synonyms:
+    - units
+    - units sold
+    - items sold
+- name: buying_customers
+  description: Count of distinct buying customers
+  expression:
+    sql: COUNT(DISTINCT orders.customer_id)
+  datatype: Integer
+  ai_context:
+    synonyms:
+    - customers
+    - buyers
+    - buying customers
+    - number of customers
