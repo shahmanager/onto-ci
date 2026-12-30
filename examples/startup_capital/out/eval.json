@@ -1,0 +1,566 @@
+{
+  "ontology": {
+    "total": 30,
+    "correct": 30,
+    "accuracy": 1.0,
+    "refusal_total": 6,
+    "refusal_correct": 6,
+    "refusal_accuracy": 1.0,
+    "answer_total": 24,
+    "answer_correct": 24,
+    "answer_accuracy": 1.0,
+    "by_category": {
+      "scalar": {
+        "total": 10,
+        "correct": 10
+      },
+      "median": {
+        "total": 3,
+        "correct": 3
+      },
+      "ratio": {
+        "total": 2,
+        "correct": 2
+      },
+      "grouped": {
+        "total": 6,
+        "correct": 6
+      },
+      "filtered_group": {
+        "total": 1,
+        "correct": 1
+      },
+      "filtered": {
+        "total": 2,
+        "correct": 2
+      },
+      "unsupported": {
+        "total": 6,
+        "correct": 6
+      }
+    }
+  },
+  "schema_only": {
+    "total": 30,
+    "correct": 6,
+    "accuracy": 0.2,
+    "refusal_total": 6,
+    "refusal_correct": 6,
+    "refusal_accuracy": 1.0,
+    "answer_total": 24,
+    "answer_correct": 0,
+    "answer_accuracy": 0.0,
+    "by_category": {
+      "scalar": {
+        "total": 10,
+        "correct": 0
+      },
+      "median": {
+        "total": 3,
+        "correct": 0
+      },
+      "ratio": {
+        "total": 2,
+        "correct": 0
+      },
+      "grouped": {
+        "total": 6,
+        "correct": 0
+      },
+      "filtered_group": {
+        "total": 1,
+        "correct": 0
+      },
+      "filtered": {
+        "total": 2,
+        "correct": 0
+      },
+      "unsupported": {
+        "total": 6,
+        "correct": 6
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "s01",
+      "mode": "ontology",
+      "supported": true,
+      "correct": true,
+      "generated_sql": "SELECT SUM(CASE WHEN funding_rounds.amount_status = 'verified' THEN funding_rounds.amount_usd ELSE 0 END) AS verified_capital_usd FROM funding_rounds AS funding_rounds WHERE year = 2025 AND funding_rounds.amount_status = 'verified'",
+      "refusal_reason": null
+    },
+    {
+      "id": "s02",
+      "mode": "ontology",
+      "supported": true,
+      "correct": true,
+      "generated_sql": "SELECT SUM(CASE WHEN funding_rounds.amount_status IN ('verified', 'unchecked') THEN funding_rounds.amount_usd ELSE 0 END) AS disclosed_capital_usd FROM funding_rounds AS funding_rounds WHERE year = 2025",
+      "refusal_reason": null
+    },
+    {
+      "id": "s03",
+      "mode": "ontology",
+      "supported": true,
+      "correct": true,
+      "generated_sql": "SELECT MEDIAN(CASE WHEN funding_rounds.amount_status = 'verified' THEN funding_rounds.amount_usd END) AS median_verified_round_usd FROM funding_rounds AS funding_rounds WHERE year = 2025 AND funding_rounds.amount_status = 'verified'",
+      "refusal_reason": null
+    },
+    {
+      "id": "s04",
+      "mode": "ontology",
+      "supported": true,
+      "correct": true,
+      "generated_sql": "SELECT SUM(CASE WHEN funding_rounds.amount_status = 'verified' AND funding_rounds.amount_usd >= 100000000 THEN 1 ELSE 0 END) AS mega_round_count FROM funding_rounds AS funding_rounds WHERE year = 2025",
+      "refusal_reason": null
+    },
+    {
+      "id": "s05",
+      "mode": "ontology",
+      "supported": true,
+      "correct": true,
+      "generated_sql": "SELECT 100.0 * SUM(CASE WHEN funding_rounds.amount_status = 'verified' AND funding_rounds.amount_usd >= 100000000 THEN funding_rounds.amount_usd ELSE 0 END) / NULLIF(SUM(CASE WHEN funding_rounds.amount_status = 'verified' THEN funding_rounds.amount_usd ELSE 0 END), 0) AS mega_round_share_pct FROM funding_rounds AS funding_rounds WHERE year = 2025",
+      "refusal_reason": null
+    },
+    {
+      "id": "s06",
+      "mode": "ontology",
+      "supported": true,
+      "correct": true,
+      "generated_sql": "SELECT 100.0 * SUM(CASE WHEN funding_rounds.amount_status = 'verified' AND funding_rounds.amount_usd >= 100000000 THEN funding_rounds.amount_usd ELSE 0 END) / NULLIF(SUM(CASE WHEN funding_rounds.amount_status = 'verified' THEN funding_rounds.amount_usd ELSE 0 END), 0) AS mega_round_share_pct FROM funding_rounds AS funding_rounds WHERE year = 2025 AND funding_rounds.amount_status = 'verified'",
+      "refusal_reason": null
+    },
+    {
+      "id": "s07",
+      "mode": "ontology",
+      "supported": true,
+      "correct": true,
+      "generated_sql": "SELECT SUM(CASE WHEN funding_rounds.amount_status = 'verified' AND funding_rounds.amount_usd >= 100000000 THEN funding_rounds.amount_usd ELSE 0 END) AS mega_round_capital_usd FROM funding_rounds AS funding_rounds WHERE year = 2025",
+      "refusal_reason": null
+    },
+    {
+      "id": "g01",
+      "mode": "ontology",
+      "supported": true,
+      "correct": true,
+      "generated_sql": "SELECT sectors.sector_name AS sector_name, SUM(CASE WHEN funding_rounds.amount_status = 'verified' THEN funding_rounds.amount_usd ELSE 0 END) AS verified_capital_usd FROM companies AS companies LEFT JOIN funding_rounds AS funding_rounds ON funding_rounds.company_id = companies.company_id AND year = 2025 AND funding_rounds.amount_status = 'verified' JOIN sectors AS sectors ON companies.sector_id = sectors.sector_id GROUP BY sectors.sector_name ORDER BY SUM(CASE WHEN funding_rounds.amount_status = 'verified' THEN funding_rounds.amount_usd ELSE 0 END) DESC",
+      "refusal_reason": null
+    },
+    {
+      "id": "g02",
+      "mode": "ontology",
+      "supported": true,
+      "correct": true,
+      "generated_sql": "SELECT sectors.sector_name AS sector_name, SUM(CASE WHEN funding_rounds.amount_status = 'verified' THEN funding_rounds.amount_usd ELSE 0 END) AS verified_capital_usd FROM companies AS companies LEFT JOIN funding_rounds AS funding_rounds ON funding_rounds.company_id = companies.company_id AND year = 2025 AND funding_rounds.amount_status = 'verified' JOIN sectors AS sectors ON companies.sector_id = sectors.sector_id GROUP BY sectors.sector_name ORDER BY SUM(CASE WHEN funding_rounds.amount_status = 'verified' THEN funding_rounds.amount_usd ELSE 0 END) DESC",
+      "refusal_reason": null
+    },
+    {
+      "id": "g03",
+      "mode": "ontology",
+      "supported": true,
+      "correct": true,
+      "generated_sql": "SELECT cities.city_name AS city_name, SUM(CASE WHEN funding_rounds.amount_status = 'verified' THEN funding_rounds.amount_usd ELSE 0 END) AS verified_capital_usd FROM companies AS companies JOIN cities AS cities ON companies.city_id = cities.city_id LEFT JOIN funding_rounds AS funding_rounds ON funding_rounds.company_id = companies.company_id AND year = 2025 AND funding_rounds.amount_status = 'verified' GROUP BY cities.city_name ORDER BY SUM(CASE WHEN funding_rounds.amount_status = 'verified' THEN funding_rounds.amount_usd ELSE 0 END) DESC LIMIT 5",
+      "refusal_reason": null
+    },
+    {
+      "id": "g04",
+      "mode": "ontology",
+      "supported": true,
+      "correct": true,
+      "generated_sql": "SELECT funding_rounds.stage AS stage, SUM(CASE WHEN funding_rounds.amount_status = 'verified' THEN funding_rounds.amount_usd ELSE 0 END) AS verified_capital_usd FROM funding_rounds AS funding_rounds WHERE year = 2025 AND funding_rounds.amount_status = 'verified' GROUP BY funding_rounds.stage ORDER BY SUM(CASE WHEN funding_rounds.amount_status = 'verified' THEN funding_rounds.amount_usd ELSE 0 END) DESC",
+      "refusal_reason": null
+    },
+    {
+      "id": "g05",
+      "mode": "ontology",
+      "supported": true,
+      "correct": true,
+      "generated_sql": "SELECT funding_rounds.stage AS stage, SUM(CASE WHEN funding_rounds.amount_status = 'verified' THEN funding_rounds.amount_usd ELSE 0 END) AS verified_capital_usd FROM funding_rounds AS funding_rounds WHERE year = 2025 AND funding_rounds.stage = \"Pre-Series A\" AND funding_rounds.amount_status = 'verified' GROUP BY funding_rounds.stage ORDER BY SUM(CASE WHEN funding_rounds.amount_status = 'verified' THEN funding_rounds.amount_usd ELSE 0 END) DESC",
+      "refusal_reason": null
+    },
+    {
+      "id": "m01",
+      "mode": "ontology",
+      "supported": true,
+      "correct": true,
+      "generated_sql": "SELECT MEDIAN(CASE WHEN funding_rounds.amount_status = 'verified' THEN funding_rounds.amount_usd END) AS median_verified_round_usd FROM funding_rounds AS funding_rounds WHERE year = 2025 AND funding_rounds.stage = 'Seed'",
+      "refusal_reason": null
+    },
+    {
+      "id": "s08",
+      "mode": "ontology",
+      "supported": true,
+      "correct": true,
+      "generated_sql": "SELECT COUNT(funding_rounds.round_id) AS round_count FROM funding_rounds AS funding_rounds WHERE year = 2025",
+      "refusal_reason": null
+    },
+    {
+      "id": "s09",
+      "mode": "ontology",
+      "supported": true,
+      "correct": true,
+      "generated_sql": "SELECT COUNT(DISTINCT funding_rounds.company_id) AS funded_company_count FROM funding_rounds AS funding_rounds WHERE year = 2025",
+      "refusal_reason": null
+    },
+    {
+      "id": "s10",
+      "mode": "ontology",
+      "supported": true,
+      "correct": true,
+      "generated_sql": "SELECT AVG(CASE WHEN funding_rounds.amount_status = 'verified' THEN funding_rounds.amount_usd END) AS average_verified_round_usd FROM funding_rounds AS funding_rounds WHERE year = 2025 AND funding_rounds.amount_status = 'verified'",
+      "refusal_reason": null
+    },
+    {
+      "id": "f01",
+      "mode": "ontology",
+      "supported": true,
+      "correct": true,
+      "generated_sql": "SELECT SUM(CASE WHEN funding_rounds.amount_status = 'verified' THEN funding_rounds.amount_usd ELSE 0 END) AS verified_capital_usd FROM funding_rounds AS funding_rounds JOIN companies AS companies ON funding_rounds.company_id = companies.company_id JOIN sectors AS sectors ON companies.sector_id = sectors.sector_id WHERE sectors.sector_name = 'Fintech' AND year = 2025 AND funding_rounds.amount_status = 'verified'",
+      "refusal_reason": null
+    },
+    {
+      "id": "f02",
+      "mode": "ontology",
+      "supported": true,
+      "correct": true,
+      "generated_sql": "SELECT SUM(CASE WHEN funding_rounds.amount_status = 'verified' THEN funding_rounds.amount_usd ELSE 0 END) AS verified_capital_usd FROM cities AS cities JOIN companies AS companies ON companies.city_id = cities.city_id JOIN funding_rounds AS funding_rounds ON funding_rounds.company_id = companies.company_id WHERE cities.city_name = 'Bengaluru' AND year = 2025 AND funding_rounds.amount_status = 'verified'",
+      "refusal_reason": null
+    },
+    {
+      "id": "g06",
+      "mode": "ontology",
+      "supported": true,
+      "correct": true,
+      "generated_sql": "SELECT investor_name AS lead_investor_name, COUNT(funding_rounds.round_id) AS round_count FROM funding_rounds AS funding_rounds JOIN investors AS investors ON funding_rounds.lead_investor_id = investors.investor_id WHERE year = 2025 GROUP BY investor_name ORDER BY COUNT(funding_rounds.round_id) DESC LIMIT 5",
+      "refusal_reason": null
+    },
+    {
+      "id": "g07",
+      "mode": "ontology",
+      "supported": true,
+      "correct": true,
+      "generated_sql": "SELECT year AS round_year, 100.0 * SUM(CASE WHEN funding_rounds.amount_status = 'verified' AND funding_rounds.amount_usd >= 100000000 THEN funding_rounds.amount_usd ELSE 0 END) / NULLIF(SUM(CASE WHEN funding_rounds.amount_status = 'verified' THEN funding_rounds.amount_usd ELSE 0 END), 0) AS mega_round_share_pct FROM funding_rounds AS funding_rounds GROUP BY year ORDER BY 100.0 * SUM(CASE WHEN funding_rounds.amount_status = 'verified' AND funding_rounds.amount_usd >= 100000000 THEN funding_rounds.amount_usd ELSE 0 END) / NULLIF(SUM(CASE WHEN funding_rounds.amount_status = 'verified' THEN funding_rounds.amount_usd ELSE 0 END), 0) DESC",
+      "refusal_reason": null
+    },
+    {
+      "id": "s11",
+      "mode": "ontology",
+      "supported": true,
+      "correct": true,
+      "generated_sql": "SELECT COUNT(DISTINCT funding_rounds.lead_investor_id) AS active_lead_investor_count FROM funding_rounds AS funding_rounds WHERE year = 2025",
+      "refusal_reason": null
+    },
+    {
+      "id": "s12",
+      "mode": "ontology",
+      "supported": true,
+      "correct": true,
+      "generated_sql": "SELECT SUM(CASE WHEN funding_rounds.amount_status = 'verified' THEN funding_rounds.amount_usd ELSE 0 END) AS verified_capital_usd FROM funding_rounds AS funding_rounds WHERE year = 2024 AND funding_rounds.amount_status = 'verified'",
+      "refusal_reason": null
+    },
+    {
+      "id": "s13",
+      "mode": "ontology",
+      "supported": true,
+      "correct": true,
+      "generated_sql": "SELECT SUM(CASE WHEN funding_rounds.amount_status IN ('verified', 'unchecked') THEN funding_rounds.amount_usd ELSE 0 END) AS disclosed_capital_usd FROM funding_rounds AS funding_rounds WHERE year = 2024",
+      "refusal_reason": null
+    },
+    {
+      "id": "m02",
+      "mode": "ontology",
+      "supported": true,
+      "correct": true,
+      "generated_sql": "SELECT MEDIAN(CASE WHEN funding_rounds.amount_status = 'verified' THEN funding_rounds.amount_usd END) AS median_verified_round_usd FROM funding_rounds AS funding_rounds WHERE year = 2024 AND funding_rounds.amount_status = 'verified'",
+      "refusal_reason": null
+    },
+    {
+      "id": "r01",
+      "mode": "ontology",
+      "supported": false,
+      "correct": true,
+      "generated_sql": "",
+      "refusal_reason": "Unsupported or unrecognized concept: revenue. Supported metrics: verified_capital_usd, disclosed_capital_usd, round_count, funded_company_count, verified_round_count, average_verified_round_usd, median_verified_round_usd, mega_round_count, mega_round_capital_usd, mega_round_share_pct, active_lead_investor_count. Supported dimensions: amount_status, amount_usd, announced_date, city_id, city_name, company_domain, company_id, company_name, fliar_profile_url, founded_year, investor_count, investor_id, lead_investor_id, lead_investor_name, news_mentions, news_source, news_url, round_id, round_year, sector_id, sector_name, stage."
+    },
+    {
+      "id": "r02",
+      "mode": "ontology",
+      "supported": false,
+      "correct": true,
+      "generated_sql": "",
+      "refusal_reason": "Unsupported or unrecognized concept: valuation. Supported metrics: verified_capital_usd, disclosed_capital_usd, round_count, funded_company_count, verified_round_count, average_verified_round_usd, median_verified_round_usd, mega_round_count, mega_round_capital_usd, mega_round_share_pct, active_lead_investor_count. Supported dimensions: amount_status, amount_usd, announced_date, city_id, city_name, company_domain, company_id, company_name, fliar_profile_url, founded_year, investor_count, investor_id, lead_investor_id, lead_investor_name, news_mentions, news_source, news_url, round_id, round_year, sector_id, sector_name, stage."
+    },
+    {
+      "id": "r03",
+      "mode": "ontology",
+      "supported": false,
+      "correct": true,
+      "generated_sql": "",
+      "refusal_reason": "Unsupported or unrecognized concept: headcount. Supported metrics: verified_capital_usd, disclosed_capital_usd, round_count, funded_company_count, verified_round_count, average_verified_round_usd, median_verified_round_usd, mega_round_count, mega_round_capital_usd, mega_round_share_pct, active_lead_investor_count. Supported dimensions: amount_status, amount_usd, announced_date, city_id, city_name, company_domain, company_id, company_name, fliar_profile_url, founded_year, investor_count, investor_id, lead_investor_id, lead_investor_name, news_mentions, news_source, news_url, round_id, round_year, sector_id, sector_name, stage."
+    },
+    {
+      "id": "r04",
+      "mode": "ontology",
+      "supported": false,
+      "correct": true,
+      "generated_sql": "",
+      "refusal_reason": "Unsupported or unrecognized concept: burn rate. Supported metrics: verified_capital_usd, disclosed_capital_usd, round_count, funded_company_count, verified_round_count, average_verified_round_usd, median_verified_round_usd, mega_round_count, mega_round_capital_usd, mega_round_share_pct, active_lead_investor_count. Supported dimensions: amount_status, amount_usd, announced_date, city_id, city_name, company_domain, company_id, company_name, fliar_profile_url, founded_year, investor_count, investor_id, lead_investor_id, lead_investor_name, news_mentions, news_source, news_url, round_id, round_year, sector_id, sector_name, stage."
+    },
+    {
+      "id": "r05",
+      "mode": "ontology",
+      "supported": false,
+      "correct": true,
+      "generated_sql": "",
+      "refusal_reason": "Unsupported or unrecognized concept: profitable. Supported metrics: verified_capital_usd, disclosed_capital_usd, round_count, funded_company_count, verified_round_count, average_verified_round_usd, median_verified_round_usd, mega_round_count, mega_round_capital_usd, mega_round_share_pct, active_lead_investor_count. Supported dimensions: amount_status, amount_usd, announced_date, city_id, city_name, company_domain, company_id, company_name, fliar_profile_url, founded_year, investor_count, investor_id, lead_investor_id, lead_investor_name, news_mentions, news_source, news_url, round_id, round_year, sector_id, sector_name, stage."
+    },
+    {
+      "id": "r06",
+      "mode": "ontology",
+      "supported": false,
+      "correct": true,
+      "generated_sql": "",
+      "refusal_reason": "Unsupported or unrecognized concept: profit. Supported metrics: verified_capital_usd, disclosed_capital_usd, round_count, funded_company_count, verified_round_count, average_verified_round_usd, median_verified_round_usd, mega_round_count, mega_round_capital_usd, mega_round_share_pct, active_lead_investor_count. Supported dimensions: amount_status, amount_usd, announced_date, city_id, city_name, company_domain, company_id, company_name, fliar_profile_url, founded_year, investor_count, investor_id, lead_investor_id, lead_investor_name, news_mentions, news_source, news_url, round_id, round_year, sector_id, sector_name, stage."
+    },
+    {
+      "id": "s01",
+      "mode": "schema_only",
+      "supported": false,
+      "correct": false,
+      "generated_sql": "",
+      "refusal_reason": "Unsupported or unrecognized concept: capital. Supported metrics: . Supported dimensions: amount_status, amount_usd, announced_date, city_id, city_name, company_domain, company_id, company_name, fliar_profile_url, founded_year, investor_count, investor_id, investor_name, lead_investor_id, news_mentions, news_source, news_url, round_id, sector_id, sector_name, stage, year."
+    },
+    {
+      "id": "s02",
+      "mode": "schema_only",
+      "supported": false,
+      "correct": false,
+      "generated_sql": "",
+      "refusal_reason": "Unsupported or unrecognized concept: disclosed capital. Supported metrics: . Supported dimensions: amount_status, amount_usd, announced_date, city_id, city_name, company_domain, company_id, company_name, fliar_profile_url, founded_year, investor_count, investor_id, investor_name, lead_investor_id, news_mentions, news_source, news_url, round_id, sector_id, sector_name, stage, year."
+    },
+    {
+      "id": "s03",
+      "mode": "schema_only",
+      "supported": false,
+      "correct": false,
+      "generated_sql": "",
+      "refusal_reason": "Unsupported or unrecognized concept: median round size. Supported metrics: . Supported dimensions: amount_status, amount_usd, announced_date, city_id, city_name, company_domain, company_id, company_name, fliar_profile_url, founded_year, investor_count, investor_id, investor_name, lead_investor_id, news_mentions, news_source, news_url, round_id, sector_id, sector_name, stage, year."
+    },
+    {
+      "id": "s04",
+      "mode": "schema_only",
+      "supported": false,
+      "correct": false,
+      "generated_sql": "",
+      "refusal_reason": "Unsupported or unrecognized concept: mega rounds. Supported metrics: . Supported dimensions: amount_status, amount_usd, announced_date, city_id, city_name, company_domain, company_id, company_name, fliar_profile_url, founded_year, investor_count, investor_id, investor_name, lead_investor_id, news_mentions, news_source, news_url, round_id, sector_id, sector_name, stage, year."
+    },
+    {
+      "id": "s05",
+      "mode": "schema_only",
+      "supported": false,
+      "correct": false,
+      "generated_sql": "",
+      "refusal_reason": "Unsupported or unrecognized concept: mega round share. Supported metrics: . Supported dimensions: amount_status, amount_usd, announced_date, city_id, city_name, company_domain, company_id, company_name, fliar_profile_url, founded_year, investor_count, investor_id, investor_name, lead_investor_id, news_mentions, news_source, news_url, round_id, sector_id, sector_name, stage, year."
+    },
+    {
+      "id": "s06",
+      "mode": "schema_only",
+      "supported": false,
+      "correct": false,
+      "generated_sql": "",
+      "refusal_reason": "Unsupported or unrecognized concept: share capital mega rounds. Supported metrics: . Supported dimensions: amount_status, amount_usd, announced_date, city_id, city_name, company_domain, company_id, company_name, fliar_profile_url, founded_year, investor_count, investor_id, investor_name, lead_investor_id, news_mentions, news_source, news_url, round_id, sector_id, sector_name, stage, year."
+    },
+    {
+      "id": "s07",
+      "mode": "schema_only",
+      "supported": false,
+      "correct": false,
+      "generated_sql": "",
+      "refusal_reason": "Unsupported or unrecognized concept: mega round capital. Supported metrics: . Supported dimensions: amount_status, amount_usd, announced_date, city_id, city_name, company_domain, company_id, company_name, fliar_profile_url, founded_year, investor_count, investor_id, investor_name, lead_investor_id, news_mentions, news_source, news_url, round_id, sector_id, sector_name, stage, year."
+    },
+    {
+      "id": "g01",
+      "mode": "schema_only",
+      "supported": false,
+      "correct": false,
+      "generated_sql": "",
+      "refusal_reason": "Unsupported or unrecognized concept: capital sector. Supported metrics: . Supported dimensions: amount_status, amount_usd, announced_date, city_id, city_name, company_domain, company_id, company_name, fliar_profile_url, founded_year, investor_count, investor_id, investor_name, lead_investor_id, news_mentions, news_source, news_url, round_id, sector_id, sector_name, stage, year."
+    },
+    {
+      "id": "g02",
+      "mode": "schema_only",
+      "supported": false,
+      "correct": false,
+      "generated_sql": "",
+      "refusal_reason": "Unsupported or unrecognized concept: sectors capital. Supported metrics: . Supported dimensions: amount_status, amount_usd, announced_date, city_id, city_name, company_domain, company_id, company_name, fliar_profile_url, founded_year, investor_count, investor_id, investor_name, lead_investor_id, news_mentions, news_source, news_url, round_id, sector_id, sector_name, stage, year."
+    },
+    {
+      "id": "g03",
+      "mode": "schema_only",
+      "supported": false,
+      "correct": false,
+      "generated_sql": "",
+      "refusal_reason": "Unsupported or unrecognized concept: cities capital. Supported metrics: . Supported dimensions: amount_status, amount_usd, announced_date, city_id, city_name, company_domain, company_id, company_name, fliar_profile_url, founded_year, investor_count, investor_id, investor_name, lead_investor_id, news_mentions, news_source, news_url, round_id, sector_id, sector_name, stage, year."
+    },
+    {
+      "id": "g04",
+      "mode": "schema_only",
+      "supported": false,
+      "correct": false,
+      "generated_sql": "",
+      "refusal_reason": "Unsupported or unrecognized concept: capital. Supported metrics: . Supported dimensions: amount_status, amount_usd, announced_date, city_id, city_name, company_domain, company_id, company_name, fliar_profile_url, founded_year, investor_count, investor_id, investor_name, lead_investor_id, news_mentions, news_source, news_url, round_id, sector_id, sector_name, stage, year."
+    },
+    {
+      "id": "g05",
+      "mode": "schema_only",
+      "supported": false,
+      "correct": false,
+      "generated_sql": "",
+      "refusal_reason": "Unsupported or unrecognized concept: capital. Supported metrics: . Supported dimensions: amount_status, amount_usd, announced_date, city_id, city_name, company_domain, company_id, company_name, fliar_profile_url, founded_year, investor_count, investor_id, investor_name, lead_investor_id, news_mentions, news_source, news_url, round_id, sector_id, sector_name, stage, year."
+    },
+    {
+      "id": "m01",
+      "mode": "schema_only",
+      "supported": false,
+      "correct": false,
+      "generated_sql": "",
+      "refusal_reason": "Unsupported or unrecognized concept: median round size. Supported metrics: . Supported dimensions: amount_status, amount_usd, announced_date, city_id, city_name, company_domain, company_id, company_name, fliar_profile_url, founded_year, investor_count, investor_id, investor_name, lead_investor_id, news_mentions, news_source, news_url, round_id, sector_id, sector_name, stage, year."
+    },
+    {
+      "id": "s08",
+      "mode": "schema_only",
+      "supported": false,
+      "correct": false,
+      "generated_sql": "",
+      "refusal_reason": "Unsupported or unrecognized concept: rounds. Supported metrics: . Supported dimensions: amount_status, amount_usd, announced_date, city_id, city_name, company_domain, company_id, company_name, fliar_profile_url, founded_year, investor_count, investor_id, investor_name, lead_investor_id, news_mentions, news_source, news_url, round_id, sector_id, sector_name, stage, year."
+    },
+    {
+      "id": "s09",
+      "mode": "schema_only",
+      "supported": false,
+      "correct": false,
+      "generated_sql": "",
+      "refusal_reason": "Unsupported or unrecognized concept: companies funding. Supported metrics: . Supported dimensions: amount_status, amount_usd, announced_date, city_id, city_name, company_domain, company_id, company_name, fliar_profile_url, founded_year, investor_count, investor_id, investor_name, lead_investor_id, news_mentions, news_source, news_url, round_id, sector_id, sector_name, stage, year."
+    },
+    {
+      "id": "s10",
+      "mode": "schema_only",
+      "supported": false,
+      "correct": false,
+      "generated_sql": "",
+      "refusal_reason": "Unsupported or unrecognized concept: average round size. Supported metrics: . Supported dimensions: amount_status, amount_usd, announced_date, city_id, city_name, company_domain, company_id, company_name, fliar_profile_url, founded_year, investor_count, investor_id, investor_name, lead_investor_id, news_mentions, news_source, news_url, round_id, sector_id, sector_name, stage, year."
+    },
+    {
+      "id": "f01",
+      "mode": "schema_only",
+      "supported": false,
+      "correct": false,
+      "generated_sql": "",
+      "refusal_reason": "Unsupported or unrecognized concept: capital. Supported metrics: . Supported dimensions: amount_status, amount_usd, announced_date, city_id, city_name, company_domain, company_id, company_name, fliar_profile_url, founded_year, investor_count, investor_id, investor_name, lead_investor_id, news_mentions, news_source, news_url, round_id, sector_id, sector_name, stage, year."
+    },
+    {
+      "id": "f02",
+      "mode": "schema_only",
+      "supported": false,
+      "correct": false,
+      "generated_sql": "",
+      "refusal_reason": "Unsupported or unrecognized concept: capital. Supported metrics: . Supported dimensions: amount_status, amount_usd, announced_date, city_id, city_name, company_domain, company_id, company_name, fliar_profile_url, founded_year, investor_count, investor_id, investor_name, lead_investor_id, news_mentions, news_source, news_url, round_id, sector_id, sector_name, stage, year."
+    },
+    {
+      "id": "g06",
+      "mode": "schema_only",
+      "supported": false,
+      "correct": false,
+      "generated_sql": "",
+      "refusal_reason": "Unsupported or unrecognized concept: lead investors round count. Supported metrics: . Supported dimensions: amount_status, amount_usd, announced_date, city_id, city_name, company_domain, company_id, company_name, fliar_profile_url, founded_year, investor_count, investor_id, investor_name, lead_investor_id, news_mentions, news_source, news_url, round_id, sector_id, sector_name, stage, year."
+    },
+    {
+      "id": "g07",
+      "mode": "schema_only",
+      "supported": false,
+      "correct": false,
+      "generated_sql": "",
+      "refusal_reason": "Unsupported or unrecognized concept: mega round share. Supported metrics: . Supported dimensions: amount_status, amount_usd, announced_date, city_id, city_name, company_domain, company_id, company_name, fliar_profile_url, founded_year, investor_count, investor_id, investor_name, lead_investor_id, news_mentions, news_source, news_url, round_id, sector_id, sector_name, stage, year."
+    },
+    {
+      "id": "s11",
+      "mode": "schema_only",
+      "supported": false,
+      "correct": false,
+      "generated_sql": "",
+      "refusal_reason": "Unsupported or unrecognized concept: active. Supported metrics: . Supported dimensions: amount_status, amount_usd, announced_date, city_id, city_name, company_domain, company_id, company_name, fliar_profile_url, founded_year, investor_count, investor_id, investor_name, lead_investor_id, news_mentions, news_source, news_url, round_id, sector_id, sector_name, stage, year."
+    },
+    {
+      "id": "s12",
+      "mode": "schema_only",
+      "supported": false,
+      "correct": false,
+      "generated_sql": "",
+      "refusal_reason": "Unsupported or unrecognized concept: capital. Supported metrics: . Supported dimensions: amount_status, amount_usd, announced_date, city_id, city_name, company_domain, company_id, company_name, fliar_profile_url, founded_year, investor_count, investor_id, investor_name, lead_investor_id, news_mentions, news_source, news_url, round_id, sector_id, sector_name, stage, year."
+    },
+    {
+      "id": "s13",
+      "mode": "schema_only",
+      "supported": false,
+      "correct": false,
+      "generated_sql": "",
+      "refusal_reason": "Unsupported or unrecognized concept: disclosed capital. Supported metrics: . Supported dimensions: amount_status, amount_usd, announced_date, city_id, city_name, company_domain, company_id, company_name, fliar_profile_url, founded_year, investor_count, investor_id, investor_name, lead_investor_id, news_mentions, news_source, news_url, round_id, sector_id, sector_name, stage, year."
+    },
+    {
+      "id": "m02",
+      "mode": "schema_only",
+      "supported": false,
+      "correct": false,
+      "generated_sql": "",
+      "refusal_reason": "Unsupported or unrecognized concept: median round size. Supported metrics: . Supported dimensions: amount_status, amount_usd, announced_date, city_id, city_name, company_domain, company_id, company_name, fliar_profile_url, founded_year, investor_count, investor_id, investor_name, lead_investor_id, news_mentions, news_source, news_url, round_id, sector_id, sector_name, stage, year."
+    },
+    {
+      "id": "r01",
+      "mode": "schema_only",
+      "supported": false,
+      "correct": true,
+      "generated_sql": "",
+      "refusal_reason": "Unsupported or unrecognized concept: revenue. Supported metrics: . Supported dimensions: amount_status, amount_usd, announced_date, city_id, city_name, company_domain, company_id, company_name, fliar_profile_url, founded_year, investor_count, investor_id, investor_name, lead_investor_id, news_mentions, news_source, news_url, round_id, sector_id, sector_name, stage, year."
+    },
+    {
+      "id": "r02",
+      "mode": "schema_only",
+      "supported": false,
+      "correct": true,
+      "generated_sql": "",
+      "refusal_reason": "Unsupported or unrecognized concept: valuation. Supported metrics: . Supported dimensions: amount_status, amount_usd, announced_date, city_id, city_name, company_domain, company_id, company_name, fliar_profile_url, founded_year, investor_count, investor_id, investor_name, lead_investor_id, news_mentions, news_source, news_url, round_id, sector_id, sector_name, stage, year."
+    },
+    {
+      "id": "r03",
+      "mode": "schema_only",
+      "supported": false,
+      "correct": true,
+      "generated_sql": "",
+      "refusal_reason": "Unsupported or unrecognized concept: headcount. Supported metrics: . Supported dimensions: amount_status, amount_usd, announced_date, city_id, city_name, company_domain, company_id, company_name, fliar_profile_url, founded_year, investor_count, investor_id, investor_name, lead_investor_id, news_mentions, news_source, news_url, round_id, sector_id, sector_name, stage, year."
+    },
+    {
+      "id": "r04",
+      "mode": "schema_only",
+      "supported": false,
+      "correct": true,
+      "generated_sql": "",
+      "refusal_reason": "Unsupported or unrecognized concept: burn rate. Supported metrics: . Supported dimensions: amount_status, amount_usd, announced_date, city_id, city_name, company_domain, company_id, company_name, fliar_profile_url, founded_year, investor_count, investor_id, investor_name, lead_investor_id, news_mentions, news_source, news_url, round_id, sector_id, sector_name, stage, year."
+    },
+    {
+      "id": "r05",
+      "mode": "schema_only",
+      "supported": false,
+      "correct": true,
+      "generated_sql": "",
+      "refusal_reason": "Unsupported or unrecognized concept: companies profitable. Supported metrics: . Supported dimensions: amount_status, amount_usd, announced_date, city_id, city_name, company_domain, company_id, company_name, fliar_profile_url, founded_year, investor_count, investor_id, investor_name, lead_investor_id, news_mentions, news_source, news_url, round_id, sector_id, sector_name, stage, year."
+    },
+    {
+      "id": "r06",
+      "mode": "schema_only",
+      "supported": false,
+      "correct": true,
+      "generated_sql": "",
+      "refusal_reason": "Unsupported or unrecognized concept: profit. Supported metrics: . Supported dimensions: amount_status, amount_usd, announced_date, city_id, city_name, company_domain, company_id, company_name, fliar_profile_url, founded_year, investor_count, investor_id, investor_name, lead_investor_id, news_mentions, news_source, news_url, round_id, sector_id, sector_name, stage, year."
+    }
+  ]
+}

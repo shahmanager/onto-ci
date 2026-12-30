@@ -144,6 +144,56 @@ def cmd_serve(args):
     return 0
 
 
+def cmd_memo(args):
+    from .memo import build_memo
+    memo = build_memo(args.ontology, args.db)
+    out_dir = args.out
+    os.makedirs(out_dir, exist_ok=True)
+    with open(os.path.join(out_dir, "memo.md"), "w", encoding="utf-8") as f:
+        f.write(memo["markdown"])
+    with open(os.path.join(out_dir, "memo.json"), "w", encoding="utf-8") as f:
+        json.dump(memo, f, indent=2, ensure_ascii=False)
+    print(f"Wrote memo.md and memo.json to {out_dir}")
+    return 0
+
+
+def cmd_web(args):
+    from .web import make_server
+    server = make_server(args.ontology, args.db, eval_path=args.eval, host=args.host, port=args.port)
+    print(f"OntoCI Startup Capital Workbench at http://{args.host}:{server.server_port}")
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        server.server_close()
+    return 0
+
+
+def cmd_llm_eval(args):
+    from .llm_eval import render_eval_markdown, run_llm_eval
+    result = run_llm_eval(
+        args.ontology,
+        args.db,
+        args.cases,
+        model=args.model,
+        notes_path=args.notes,
+        arms=tuple(args.arms) if args.arms else ("schema_only", "schema_docs", "ontology_grounded"),
+        provider=args.provider,
+    )
+    md = render_eval_markdown(result)
+    if args.out_dir:
+        os.makedirs(args.out_dir, exist_ok=True)
+        with open(os.path.join(args.out_dir, "llm_eval.json"), "w", encoding="utf-8") as f:
+            json.dump(result, f, indent=2, ensure_ascii=False)
+        with open(os.path.join(args.out_dir, "llm_eval.md"), "w", encoding="utf-8") as f:
+            f.write(md)
+        print(f"Wrote llm_eval.json and llm_eval.md to {args.out_dir}")
+    for arm, stats in result["arms"].items():
+        print(f"{arm}: {stats['correct']}/{stats['total']} accuracy={stats['accuracy']:.2f}")
+    return 0
+
+
 def cmd_list_checks(args):
     for c in list_checks():
         print(f"{c['id']:<32} {c['severity']:<9} {c['description']}")
@@ -193,6 +243,31 @@ def main(argv=None):
     p_serve.add_argument("--ontology", required=True)
     p_serve.add_argument("--db", required=True)
     p_serve.set_defaults(func=cmd_serve)
+
+    p_memo = sub.add_parser("memo", help="Build a sourced consulting memo from live queries")
+    p_memo.add_argument("--ontology", required=True)
+    p_memo.add_argument("--db", required=True)
+    p_memo.add_argument("--out", required=True)
+    p_memo.set_defaults(func=cmd_memo)
+
+    p_web = sub.add_parser("web", help="Run the local Startup Capital Workbench web UI")
+    p_web.add_argument("--ontology", required=True)
+    p_web.add_argument("--db", required=True)
+    p_web.add_argument("--eval", default=None)
+    p_web.add_argument("--host", default="127.0.0.1")
+    p_web.add_argument("--port", type=int, default=8765)
+    p_web.set_defaults(func=cmd_web)
+
+    p_llm = sub.add_parser("llm-eval", help="Run the three-arm LLM SQL agent eval")
+    p_llm.add_argument("--ontology", required=True)
+    p_llm.add_argument("--db", required=True)
+    p_llm.add_argument("--cases", required=True)
+    p_llm.add_argument("--model", required=True)
+    p_llm.add_argument("--provider", choices=["openrouter", "opencode"], default="openrouter")
+    p_llm.add_argument("--notes", default=None)
+    p_llm.add_argument("--arms", action="append", choices=["schema_only", "schema_docs", "ontology_grounded"], default=None)
+    p_llm.add_argument("--out-dir", default=None)
+    p_llm.set_defaults(func=cmd_llm_eval)
 
     args = parser.parse_args(argv)
     rc = args.func(args)

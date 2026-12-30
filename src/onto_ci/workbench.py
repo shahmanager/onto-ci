@@ -13,15 +13,48 @@ from .loaders import load_file
 from .model import Field as OntoField, Metric as OntoMetric, Model, Relationship
 from .utils import norm_name, norm_text, table_name_from_source
 
-UNSUPPORTED_CONCEPTS = ["profit", "refund", "churn", "ad spend", "active customers", "active"]
+UNSUPPORTED_CONCEPTS = [
+    "profit", "refund", "churn", "ad spend", "active customers", "active",
+    "revenue", "valuation", "burn rate", "burn", "headcount", "employee",
+    "employees", "ebitda", "margin",
+]
 
 STRUCTURAL_WORDS = {
-    "what", "is", "are", "was", "were", "be", "been", "being", "the", "a", "an",
-    "of", "in", "for", "by", "per", "across", "show", "me", "give", "list",
-    "how", "many", "total", "top", "bottom", "lowest", "highest", "and", "or",
-    "to", "with", "all", "do", "does", "did", "has", "have", "had", "we",
-    "there", "number", "get", "gets",
+    "what", "which", "who", "whom", "whose", "where", "when", "why", "is", "are",
+    "was", "were", "be", "been", "being", "the", "a", "an", "of", "in", "for",
+    "by", "per", "across", "show", "me", "give", "list", "how", "many", "much",
+    "total", "top", "bottom", "lowest", "highest", "most", "least", "largest",
+    "biggest", "and", "or", "to", "with", "all", "do", "does", "did", "has",
+    "have", "had", "we", "there", "number", "get", "gets", "got", "from",
+    "about", "over", "under", "during", "announced", "raised", "received",
+    "attracted", "backed", "led", "went", "go", "goes", "into", "tell",
 }
+
+
+class _MedianAggregate:
+    def __init__(self):
+        self.values: List[float] = []
+
+    def step(self, value: Any):
+        if value is not None:
+            self.values.append(float(value))
+
+    def finalize(self) -> Optional[float]:
+        if not self.values:
+            return None
+        values = sorted(self.values)
+        n = len(values)
+        mid = n // 2
+        if n % 2:
+            return values[mid]
+        return (values[mid - 1] + values[mid]) / 2.0
+
+
+def connect_sqlite(db_path: str) -> sqlite3.Connection:
+    conn = sqlite3.connect(db_path)
+    conn.row_factory = sqlite3.Row
+    conn.create_aggregate("MEDIAN", 1, _MedianAggregate)
+    return conn
 
 
 @dataclass
@@ -35,6 +68,7 @@ class WorkbenchResult:
     join_path: List[str] = field(default_factory=list)
     filters: List[Dict[str, Any]] = field(default_factory=list)
     refusal_reason: Optional[str] = None
+    metric: Optional[Dict[str, Any]] = None
 
     def to_dict(self) -> Dict[str, Any]:
         return {
@@ -47,6 +81,7 @@ class WorkbenchResult:
             "join_path": self.join_path,
             "filters": self.filters,
             "refusal_reason": self.refusal_reason,
+            "metric": self.metric,
         }
 
 
@@ -123,8 +158,7 @@ class Workbench:
         else:
             self.model = load_file(ontology_path)
         self.db_path = db_path
-        self.conn = sqlite3.connect(db_path)
-        self.conn.row_factory = sqlite3.Row
+        self.conn = connect_sqlite(db_path)
 
         # dataset -> table name
         self.dataset_table: Dict[str, str] = {}
@@ -138,6 +172,7 @@ class Workbench:
 
         # distinct values cache
         self._distinct_cache: Dict[Tuple[str, str], List[Any]] = {}
+        self._clean_values_cache: Dict[Tuple[str, str], List[Tuple[Any, str]]] = {}
 
         # phrase maps
         self.metric_phrases: Dict[str, Dict[str, Any]] = {}
@@ -191,6 +226,29 @@ class Workbench:
             used.update(range(start, end))
             selected.append({"phrase": phrase, "target": target, "start": start, "end": end})
         return selected
+
+    def _is_filterable(self, f: OntoField) -> bool:
+        if isinstance(f.dimension, dict) and f.dimension.get("filterable") is False:
+            return False
+        return True
+
+    def _is_time_field(self, f: OntoField) -> bool:
+        return isinstance(f.dimension, dict) and bool(f.dimension.get("is_time"))
+
+    def _clean_values(self, f: OntoField) -> List[Tuple[Any, str]]:
+        key = (f.dataset, f.name)
+        cached = self._clean_values_cache.get(key)
+        if cached is not None:
+            return cached
+        out = []
+        for v in self._distinct_values(f):
+            if v is None:
+                continue
+            nv = re.sub(r"\s+", " ", re.sub(r"[^\w\s]", " ", norm_text(str(v)))).strip()
+            if nv:
+                out.append((v, nv))
+        self._clean_values_cache[key] = out
+        return out
 
     def _distinct_values(self, f: OntoField) -> List[Any]:
         key = (f.dataset, f.name)
@@ -271,6 +329,7 @@ class Workbench:
         dim_matches = self._find_phrases(q_norm, self.dimension_phrases)
 
         metric_info = None
+        multiple_metrics: List[str] = []
         if metric_matches:
             def overlaps_dim(mm):
                 for dm in dim_matches:
@@ -280,9 +339,21 @@ class Workbench:
             pool = [mm for mm in metric_matches if not overlaps_dim(mm)]
             if not pool:
                 pool = metric_matches
-            chosen = sorted(pool, key=lambda m: (m["start"], len(m["phrase"].split())))[-1]
-            metric_info = chosen["target"]
+            chosen = max(pool, key=lambda m: (len(m["phrase"].split()), m["start"]))
+            best_len = len(chosen["phrase"].split())
+            tied = sorted({m["target"]["name"] for m in pool if len(m["phrase"].split()) == best_len})
+            if len(tied) > 1:
+                multiple_metrics = tied
+            else:
+                metric_info = chosen["target"]
         metric = metric_info["obj"] if metric_info else None
+        if multiple_metrics:
+            reason = (
+                "Question asks for multiple metrics: " + ", ".join(multiple_metrics) + ". "
+                "Ask for one metric at a time. Supported metrics: "
+                + ", ".join(m.name for m in self.metrics) + "."
+            )
+            return WorkbenchResult(supported=False, answer_text="Unsupported question.", refusal_reason=reason)
 
         # unsupported concept detection
         # remove matched phrase words and structural words
@@ -306,10 +377,14 @@ class Workbench:
         # remove distinct values that appear
         all_values = set()
         for f in self.fields:
-            for v in self._distinct_values(f):
-                if v is not None:
-                    all_values.add(norm_text(str(v)))
+            if "id" in f.name.lower() or not self._is_filterable(f):
+                continue
+            for _, nv in self._clean_values(f):
+                all_values.add(nv)
         known_words = set(STRUCTURAL_WORDS) | all_values
+        for v in all_values:
+            if v and v in q_norm and re.search(r"(?<!\w)" + re.escape(v) + r"(?!\w)", q_norm):
+                known_words.update(v.split())
         for m in self.metrics:
             for txt in [m.name] + (m.synonyms or []):
                 known_words.update(norm_text(txt).split())
@@ -327,11 +402,11 @@ class Workbench:
         # explicit unsupported concept check
         explicit_unsupported = None
         for uc in UNSUPPORTED_CONCEPTS:
-            if uc in q_norm:
-                # check if it is a matched metric/dimension phrase; if not, unsupported
-                if uc not in [m["phrase"] for m in metric_matches] and uc not in [d["phrase"] for d in dim_matches]:
-                    explicit_unsupported = uc
-                    break
+            if re.search(r"(?<!\w)" + re.escape(uc) + r"(?!\w)", q_norm):
+                if any(uc in phrase for phrase in matched_phrases):
+                    continue
+                explicit_unsupported = uc
+                break
 
         supported_terms = [m.name for m in self.metrics] + [f.name for f in self.fields]
 
@@ -390,6 +465,8 @@ class Workbench:
                             break
                     if group_field:
                         break
+        if group_field is None and dim_matches and q_norm.startswith("which "):
+            group_field = dim_matches[0]["target"]["obj"]
         if group_field is None and len(dim_matches) == 1:
             # if only one dimension matched and question has no metric-only scalar? allow
             # but scalar questions should not group. Only group if "by" present.
@@ -398,29 +475,29 @@ class Workbench:
 
         # filter detection
         filters = []
-        # general value matching
+        # general value matching, one longest matched value per field
         for f in self.fields:
             if "id" in f.name.lower():
                 continue
-            vals = self._distinct_values(f)
-            for v in vals:
-                if v is None:
+            if not self._is_filterable(f):
+                continue
+            best = None
+            is_time = self._is_time_field(f)
+            for v, nv in self._clean_values(f):
+                if nv not in q_norm:
                     continue
-                nv = norm_text(str(v))
-                if nv.isdigit() and len(nv) != 4:
-                    continue
-                # match as whole token/phrase in question
-                if nv and re.search(r"(?<!\w)" + re.escape(nv) + r"(?!\w)", q_norm):
-                    if not any(fl["field"].name == f.name and fl["value"] == v for fl in filters):
-                        filters.append({"field": f, "value": v})
+                if nv.isdigit():
+                    if len(nv) != 4 or not is_time:
+                        continue
+                match = re.search(r"(?<!\w)" + re.escape(nv) + r"(?!\w)", q_norm)
+                if match:
+                    key = (len(nv), -match.start())
+                    if best is None or key > best[0]:
+                        best = (key, v)
+            if best is not None:
+                filters.append({"field": f, "value": best[1]})
 
         # remove filter if it is the group dimension's value? none
-        # remove filters that correspond to group field? keep
-
-        # if group field present and its value accidentally matched as filter, drop filter on same field as group
-        if group_field is not None:
-            filters = [fl for fl in filters if fl["field"].name != group_field.name or fl["field"].dataset != group_field.dataset]
-
         # matched_terms
         matched_terms = []
         for mm in metric_matches:
@@ -429,15 +506,13 @@ class Workbench:
             matched_terms.append({"term": dm["phrase"], "kind": "dimension", "name": dm["target"]["name"], "evidence": dm["target"]["evidence"]})
 
         # required datasets
-        required = set(metric.datasets_referenced or [])
+        metric_core = set(metric.datasets_referenced or [])
         # ensure metric datasets; if empty parse from expression
-        if not required:
-            for m in self.metrics:
-                pass
-            # parse dataset names from metric expression
+        if not metric_core:
             for d in self.model.datasets:
                 if d.name in (metric.expression_sql or ""):
-                    required.add(d.name)
+                    metric_core.add(d.name)
+        required = set(metric_core)
         if group_field is not None:
             required.add(group_field.dataset)
         for fl in filters:
@@ -449,7 +524,25 @@ class Workbench:
 
         # join paths
         root = sorted(required)[0]
-        # try to pick a dataset that appears in metric expression as root? use sorted for determinism
+        if group_field is not None:
+            gd = group_field.dataset
+            if gd not in metric_core:
+                best_path = None
+                for core in sorted(metric_core):
+                    p = self._bfs_path(gd, core)
+                    if p is not None and (best_path is None or len(p) < len(best_path)):
+                        best_path = p
+                if best_path is not None:
+                    if len(best_path) == 2:
+                        root = best_path[1]
+                    elif len(best_path) >= 3:
+                        root = best_path[1]
+                    else:
+                        root = gd
+                else:
+                    root = gd
+            elif gd in required:
+                root = gd
         # union BFS paths
         path_nodes = [root]
         paths_by_target = {}
@@ -473,6 +566,22 @@ class Workbench:
                 if node not in path_nodes:
                     path_nodes.append(node)
 
+        # build filter SQL grouped by dataset
+        filter_sql_by_dataset: Dict[str, List[str]] = {}
+        for fl in filters:
+            expr = self._qualify_field(fl["field"])
+            v = fl["value"]
+            if isinstance(v, str):
+                if "-" in v and "'" not in v and '"' not in v:
+                    val_sql = '"' + v + '"'
+                else:
+                    val_sql = "'" + v.replace("'", "''") + "'"
+            else:
+                val_sql = str(v)
+            filter_sql_by_dataset.setdefault(fl["field"].dataset, []).append(f"{expr} = {val_sql}")
+
+        use_left_joins = group_field is not None
+
         # build join SQL in path order
         table = lambda ds: self.dataset_table[ds]
         from_clause = f"{table(root)} AS {root}"
@@ -495,7 +604,10 @@ class Workbench:
                     f"{rel.from_dataset}.{fc} = {rel.to_dataset}.{tc}"
                     for fc, tc in zip(rel.from_fields, rel.to_fields)
                 )
-                join_clauses.append(f"JOIN {table(v)} AS {v} ON {cond}")
+                if use_left_joins and v in filter_sql_by_dataset:
+                    cond = cond + " AND " + " AND ".join(filter_sql_by_dataset[v])
+                join_kw = "LEFT JOIN" if (use_left_joins and v in metric_core) else "JOIN"
+                join_clauses.append(f"{join_kw} {table(v)} AS {v} ON {cond}")
                 joined.add(v)
 
         # build expressions
@@ -509,14 +621,10 @@ class Workbench:
             group_by = ""
 
         where_clauses = []
-        for fl in filters:
-            expr = self._qualify_field(fl["field"])
-            v = fl["value"]
-            if isinstance(v, str):
-                val_sql = "'" + v.replace("'", "''") + "'"
-            else:
-                val_sql = str(v)
-            where_clauses.append(f"{expr} = {val_sql}")
+        for ds, clauses in filter_sql_by_dataset.items():
+            if use_left_joins and ds != root:
+                continue
+            where_clauses.extend(clauses)
 
         order_by = ""
         if group_field is not None:
@@ -560,6 +668,14 @@ class Workbench:
             answer_text = f"Returned {len(rows)} row(s)."
 
         filter_out = [{"dimension": fl["field"].name, "value": fl["value"]} for fl in filters]
+        metric_out = {
+            "name": metric.name,
+            "description": metric.description,
+            "expression_sql": metric.expression_sql,
+            "datatype": metric.datatype,
+            "synonyms": metric.synonyms,
+            "datasets_referenced": metric.datasets_referenced,
+        }
 
         return WorkbenchResult(
             supported=True,
@@ -571,6 +687,7 @@ class Workbench:
             join_path=path_nodes,
             filters=filter_out,
             refusal_reason=None,
+            metric=metric_out,
         )
 
     def close(self):
@@ -587,8 +704,7 @@ def run_eval(ontology_path: str, db_path: str, cases_path: str) -> Dict[str, Any
             cases.append(json.loads(line))
 
     def execute_sql(sql: str) -> Tuple[List[str], List[Dict[str, Any]]]:
-        conn = sqlite3.connect(db_path)
-        conn.row_factory = sqlite3.Row
+        conn = connect_sqlite(db_path)
         cur = conn.execute(sql)
         cols = [d[0] for d in cur.description]
         rows = [dict(r) for r in cur.fetchall()]

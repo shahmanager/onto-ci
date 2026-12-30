@@ -1,0 +1,2168 @@
+{
+  "title": "Indian startup capital in 2025",
+  "markdown": "# Indian startup capital in 2025\n\n## Scope\nThis memo uses the Fliar Research Indian Startup Funding Rounds 2015 to 2026 sample: 5,006 rounds and 2,163 companies. The file is a fixed 37 percent company hash subset of the full dataset, so every number here is a sample finding. License: CC BY-NC 4.0. Coverage runs from January 2015 to June 2026; 2026 is a partial year and is excluded from the 2025 comparison below.\n\n## What changed in 2025\n- Verified capital reached $7.14B in 2025 across 384 announced rounds and 326 funded companies. That is 32.4 percent below the $10.56B recorded in 2024.\n- The median verified round moved to $7.0M from $5.6M in 2024, a change of +25.0 percent.\n- Mega rounds of at least $100M accounted for 39.1% of verified capital in 2025, down from 52.3% in 2024. The sample records 18 verified mega rounds in 2025.\n\n## Where the money went\n- Fintech led sectors with $1.44B, equal to 20.1% of 2025 verified capital.\n- The top three cities by verified capital were Bengaluru, Mumbai, New Delhi. Together they held 70.9% of 2025 verified capital.\n- The Undisclosed stage bucket held $3.94B, or 55.3% of 2025 verified capital. Stage splits are only as reliable as the stage labels behind them.\n- The most active lead investors in the sample for 2025 were Accel with 7 rounds; InfoEdge Ventures with 5 rounds; Enrission India Capital, GVFL, Peak Xv Partners, and Rainmatter with 4 rounds each.\n\n## Recommendations\n1. Separate capital volume from round quality. Total verified capital fell while the median verified round rose and mega round share cooled. A headline total alone hides that mix shift.\n2. Use the city and sector lenses together. Fintech and the top three cities carry concentrated capital, so a sector thesis without a city coverage plan will miss where deals clear.\n3. Fix stage hygiene before allocating by stage. More than half of 2025 verified capital sits in the Undisclosed stage bucket. Review those rounds manually before treating stage as an allocation signal.\n4. Keep the evidence loop visible. Every figure in this memo comes from a curated ontology metric with a generated SQL query, so an analyst can audit or rerun any claim.\n\n## Risks and data limits\n- Sample risk: the 37 percent company hash subset is not a random sample of rounds and is not a market census.\n- Coverage risk: unreported rounds are missing, and news coverage is stronger for larger and English reported deals.\n- Amount risk: capital metrics use only verified amounts. Amount labels can fail source checks, and USD conversion can drift over time.\n- Label risk: stage labels vary across markets and sectors come from a company classifier, so some labels may be wrong.\n- Timing risk: 2026 covers January to June only, so any 2026 comparison to a full year is incomplete.\n\n## Evidence appendix\n\n| # | Question | Answer | SQL |\n| --- | --- | --- | --- |\n| 1 | What is the total round count? | round_count: 5,006 | SELECT COUNT(funding_rounds.round_id) AS round_count FROM funding_rounds AS funding_rounds |\n| 2 | How many companies raised funding? | funded_company_count: 2,163 | SELECT COUNT(DISTINCT funding_rounds.company_id) AS funded_company_count FROM funding_rounds AS funding_rounds |\n| 3 | What was verified capital in 2025? | verified_capital_usd: $7.14B | SELECT SUM(CASE WHEN funding_rounds.amount_status = 'verified' THEN funding_rounds.amount_usd ELSE 0 END) AS verified_capital_usd FROM funding_rounds AS funding_rounds WHERE year = 2025 AND funding_rounds.amount_status = 'verified' |\n| 4 | What was verified capital in 2024? | verified_capital_usd: $10.56B | SELECT SUM(CASE WHEN funding_rounds.amount_status = 'verified' THEN funding_rounds.amount_usd ELSE 0 END) AS verified_capital_usd FROM funding_rounds AS funding_rounds WHERE year = 2024 AND funding_rounds.amount_status = 'verified' |\n| 5 | What was the median verified round size in 2025? | median_verified_round_usd: $7.0M | SELECT MEDIAN(CASE WHEN funding_rounds.amount_status = 'verified' THEN funding_rounds.amount_usd END) AS median_verified_round_usd FROM funding_rounds AS funding_rounds WHERE year = 2025 AND funding_rounds.amount_status = 'verified' |\n| 6 | What was the median verified round size in 2024? | median_verified_round_usd: $5.6M | SELECT MEDIAN(CASE WHEN funding_rounds.amount_status = 'verified' THEN funding_rounds.amount_usd END) AS median_verified_round_usd FROM funding_rounds AS funding_rounds WHERE year = 2024 AND funding_rounds.amount_status = 'verified' |\n| 7 | What was the mega round share in 2025? | mega_round_share_pct: 39.1% | SELECT 100.0 * SUM(CASE WHEN funding_rounds.amount_status = 'verified' AND funding_rounds.amount_usd >= 100000000 THEN funding_rounds.amount_usd ELSE 0 END) / NULLIF(SUM(CASE WHEN funding_rounds.amount_status = 'verified' THEN funding_rounds.amount_usd ELSE 0 END), 0) AS mega_round_share_pct FROM funding_rounds AS funding_rounds WHERE year = 2025 |\n| 8 | What was the mega round share in 2024? | mega_round_share_pct: 52.3% | SELECT 100.0 * SUM(CASE WHEN funding_rounds.amount_status = 'verified' AND funding_rounds.amount_usd >= 100000000 THEN funding_rounds.amount_usd ELSE 0 END) / NULLIF(SUM(CASE WHEN funding_rounds.amount_status = 'verified' THEN funding_rounds.amount_usd ELSE 0 END), 0) AS mega_round_share_pct FROM funding_rounds AS funding_rounds WHERE year = 2024 |\n| 9 | How many mega rounds were announced in 2025? | mega_round_count: 18 | SELECT SUM(CASE WHEN funding_rounds.amount_status = 'verified' AND funding_rounds.amount_usd >= 100000000 THEN 1 ELSE 0 END) AS mega_round_count FROM funding_rounds AS funding_rounds WHERE year = 2025 |\n| 10 | What was verified capital by sector in 2025? | 49 rows; top: Fintech ($1.44B) | SELECT sectors.sector_name AS sector_name, SUM(CASE WHEN funding_rounds.amount_status = 'verified' THEN funding_rounds.amount_usd ELSE 0 END) AS verified_capital_usd FROM companies AS companies LEFT JOIN funding_rounds AS funding_rounds ON funding_rounds.company_id = companies.company_id AND year = 2025 AND funding_rounds.amount_status = 'verified' JOIN sectors AS sectors ON companies.sector_id = sectors.sector_id GROUP BY sectors.sector_name ORDER BY SUM(CASE WHEN funding_rounds.amount_status = 'verified' THEN funding_rounds.amount_usd ELSE 0 END) DESC |\n| 11 | Top 5 cities by verified capital in 2025 | 5 rows; top: Bengaluru ($2.24B) | SELECT cities.city_name AS city_name, SUM(CASE WHEN funding_rounds.amount_status = 'verified' THEN funding_rounds.amount_usd ELSE 0 END) AS verified_capital_usd FROM companies AS companies JOIN cities AS cities ON companies.city_id = cities.city_id LEFT JOIN funding_rounds AS funding_rounds ON funding_rounds.company_id = companies.company_id AND year = 2025 AND funding_rounds.amount_status = 'verified' GROUP BY cities.city_name ORDER BY SUM(CASE WHEN funding_rounds.amount_status = 'verified' THEN funding_rounds.amount_usd ELSE 0 END) DESC LIMIT 5 |\n| 12 | What was verified capital by stage in 2025? | 20 rows; top: Undisclosed ($3.94B) | SELECT funding_rounds.stage AS stage, SUM(CASE WHEN funding_rounds.amount_status = 'verified' THEN funding_rounds.amount_usd ELSE 0 END) AS verified_capital_usd FROM funding_rounds AS funding_rounds WHERE year = 2025 AND funding_rounds.amount_status = 'verified' GROUP BY funding_rounds.stage ORDER BY SUM(CASE WHEN funding_rounds.amount_status = 'verified' THEN funding_rounds.amount_usd ELSE 0 END) DESC |\n| 13 | How many rounds were announced in 2025? | round_count: 384 | SELECT COUNT(funding_rounds.round_id) AS round_count FROM funding_rounds AS funding_rounds WHERE year = 2025 |\n| 14 | How many companies raised funding in 2025? | funded_company_count: 326 | SELECT COUNT(DISTINCT funding_rounds.company_id) AS funded_company_count FROM funding_rounds AS funding_rounds WHERE year = 2025 |\n| 15 | What was round count by lead investor in 2025? | 257 rows; top: Accel (7) | SELECT investor_name AS lead_investor_name, COUNT(funding_rounds.round_id) AS round_count FROM funding_rounds AS funding_rounds JOIN investors AS investors ON funding_rounds.lead_investor_id = investors.investor_id WHERE year = 2025 GROUP BY investor_name ORDER BY COUNT(funding_rounds.round_id) DESC |\n\nSource: Fliar Research (2026). Indian Startup Funding Rounds 2015 to 2026 (sample release). Data: Radar API, https://github.com/fliarbi/radar-api-mcp. License CC BY-NC 4.0.\n",
+  "queries": [
+    {
+      "supported": true,
+      "answer_text": "round_count: 5,006",
+      "rows": [
+        {
+          "round_count": 5006
+        }
+      ],
+      "columns": [
+        "round_count"
+      ],
+      "generated_sql": "SELECT COUNT(funding_rounds.round_id) AS round_count FROM funding_rounds AS funding_rounds",
+      "matched_terms": [
+        {
+          "term": "round count",
+          "kind": "metric",
+          "name": "round_count",
+          "evidence": "name/synonym"
+        }
+      ],
+      "join_path": [
+        "funding_rounds"
+      ],
+      "filters": [],
+      "refusal_reason": null,
+      "metric": {
+        "name": "round_count",
+        "description": "Count of funding rounds in the sample. Includes rounds without a verified amount.",
+        "expression_sql": "COUNT(funding_rounds.round_id)",
+        "datatype": "Integer",
+        "synonyms": [
+          "rounds",
+          "round count",
+          "number of rounds",
+          "count of rounds",
+          "deals",
+          "deal count",
+          "funding rounds",
+          "rounds announced",
+          "most active",
+          "most active investors",
+          "most active lead investors"
+        ],
+        "datasets_referenced": [
+          "funding_rounds"
+        ]
+      },
+      "question": "What is the total round count?",
+      "key": "total_rounds"
+    },
+    {
+      "supported": true,
+      "answer_text": "funded_company_count: 2,163",
+      "rows": [
+        {
+          "funded_company_count": 2163
+        }
+      ],
+      "columns": [
+        "funded_company_count"
+      ],
+      "generated_sql": "SELECT COUNT(DISTINCT funding_rounds.company_id) AS funded_company_count FROM funding_rounds AS funding_rounds",
+      "matched_terms": [
+        {
+          "term": "companies raised funding",
+          "kind": "metric",
+          "name": "funded_company_count",
+          "evidence": "name/synonym"
+        },
+        {
+          "term": "companies",
+          "kind": "dimension",
+          "name": "company_name",
+          "evidence": "name/synonym"
+        }
+      ],
+      "join_path": [
+        "funding_rounds"
+      ],
+      "filters": [],
+      "refusal_reason": null,
+      "metric": {
+        "name": "funded_company_count",
+        "description": "Count of distinct companies with at least one funding round in the selected slice.",
+        "expression_sql": "COUNT(DISTINCT funding_rounds.company_id)",
+        "datatype": "Integer",
+        "synonyms": [
+          "number of companies",
+          "companies raised funding",
+          "companies that raised funding",
+          "startups raised funding",
+          "funded companies",
+          "companies funded",
+          "startups funded"
+        ],
+        "datasets_referenced": [
+          "funding_rounds"
+        ]
+      },
+      "question": "How many companies raised funding?",
+      "key": "total_companies"
+    },
+    {
+      "supported": true,
+      "answer_text": "verified_capital_usd: 7,137,634,000.00",
+      "rows": [
+        {
+          "verified_capital_usd": 7137634000.0
+        }
+      ],
+      "columns": [
+        "verified_capital_usd"
+      ],
+      "generated_sql": "SELECT SUM(CASE WHEN funding_rounds.amount_status = 'verified' THEN funding_rounds.amount_usd ELSE 0 END) AS verified_capital_usd FROM funding_rounds AS funding_rounds WHERE year = 2025 AND funding_rounds.amount_status = 'verified'",
+      "matched_terms": [
+        {
+          "term": "verified capital",
+          "kind": "metric",
+          "name": "verified_capital_usd",
+          "evidence": "name/synonym"
+        }
+      ],
+      "join_path": [
+        "funding_rounds"
+      ],
+      "filters": [
+        {
+          "dimension": "round_year",
+          "value": 2025
+        },
+        {
+          "dimension": "amount_status",
+          "value": "verified"
+        }
+      ],
+      "refusal_reason": null,
+      "metric": {
+        "name": "verified_capital_usd",
+        "description": "Sum of round amounts in US dollars where amount_status equals verified. Excludes not_disclosed, failed_check, and unchecked rounds.",
+        "expression_sql": "SUM(CASE WHEN funding_rounds.amount_status = 'verified' THEN funding_rounds.amount_usd ELSE 0 END)",
+        "datatype": "Decimal",
+        "synonyms": [
+          "verified capital",
+          "verified funding",
+          "verified capital raised",
+          "verified funding raised",
+          "capital raised",
+          "funding raised",
+          "total verified funding",
+          "capital",
+          "funding"
+        ],
+        "datasets_referenced": [
+          "funding_rounds"
+        ]
+      },
+      "question": "What was verified capital in 2025?",
+      "key": "cap_2025"
+    },
+    {
+      "supported": true,
+      "answer_text": "verified_capital_usd: 10,563,001,400.00",
+      "rows": [
+        {
+          "verified_capital_usd": 10563001400.0
+        }
+      ],
+      "columns": [
+        "verified_capital_usd"
+      ],
+      "generated_sql": "SELECT SUM(CASE WHEN funding_rounds.amount_status = 'verified' THEN funding_rounds.amount_usd ELSE 0 END) AS verified_capital_usd FROM funding_rounds AS funding_rounds WHERE year = 2024 AND funding_rounds.amount_status = 'verified'",
+      "matched_terms": [
+        {
+          "term": "verified capital",
+          "kind": "metric",
+          "name": "verified_capital_usd",
+          "evidence": "name/synonym"
+        }
+      ],
+      "join_path": [
+        "funding_rounds"
+      ],
+      "filters": [
+        {
+          "dimension": "round_year",
+          "value": 2024
+        },
+        {
+          "dimension": "amount_status",
+          "value": "verified"
+        }
+      ],
+      "refusal_reason": null,
+      "metric": {
+        "name": "verified_capital_usd",
+        "description": "Sum of round amounts in US dollars where amount_status equals verified. Excludes not_disclosed, failed_check, and unchecked rounds.",
+        "expression_sql": "SUM(CASE WHEN funding_rounds.amount_status = 'verified' THEN funding_rounds.amount_usd ELSE 0 END)",
+        "datatype": "Decimal",
+        "synonyms": [
+          "verified capital",
+          "verified funding",
+          "verified capital raised",
+          "verified funding raised",
+          "capital raised",
+          "funding raised",
+          "total verified funding",
+          "capital",
+          "funding"
+        ],
+        "datasets_referenced": [
+          "funding_rounds"
+        ]
+      },
+      "question": "What was verified capital in 2024?",
+      "key": "cap_2024"
+    },
+    {
+      "supported": true,
+      "answer_text": "median_verified_round_usd: 7,000,000.00",
+      "rows": [
+        {
+          "median_verified_round_usd": 7000000.0
+        }
+      ],
+      "columns": [
+        "median_verified_round_usd"
+      ],
+      "generated_sql": "SELECT MEDIAN(CASE WHEN funding_rounds.amount_status = 'verified' THEN funding_rounds.amount_usd END) AS median_verified_round_usd FROM funding_rounds AS funding_rounds WHERE year = 2025 AND funding_rounds.amount_status = 'verified'",
+      "matched_terms": [
+        {
+          "term": "median verified round size",
+          "kind": "metric",
+          "name": "median_verified_round_usd",
+          "evidence": "name/synonym"
+        }
+      ],
+      "join_path": [
+        "funding_rounds"
+      ],
+      "filters": [
+        {
+          "dimension": "round_year",
+          "value": 2025
+        },
+        {
+          "dimension": "amount_status",
+          "value": "verified"
+        }
+      ],
+      "refusal_reason": null,
+      "metric": {
+        "name": "median_verified_round_usd",
+        "description": "Median amount in US dollars across verified rounds, computed with the SQLite MEDIAN aggregate registered by the workbench.",
+        "expression_sql": "MEDIAN(CASE WHEN funding_rounds.amount_status = 'verified' THEN funding_rounds.amount_usd END)",
+        "datatype": "Decimal",
+        "synonyms": [
+          "median verified round size",
+          "median round size",
+          "median verified round",
+          "median round",
+          "median cheque size",
+          "median check size"
+        ],
+        "datasets_referenced": [
+          "funding_rounds"
+        ]
+      },
+      "question": "What was the median verified round size in 2025?",
+      "key": "median_2025"
+    },
+    {
+      "supported": true,
+      "answer_text": "median_verified_round_usd: 5,600,000.00",
+      "rows": [
+        {
+          "median_verified_round_usd": 5600000.0
+        }
+      ],
+      "columns": [
+        "median_verified_round_usd"
+      ],
+      "generated_sql": "SELECT MEDIAN(CASE WHEN funding_rounds.amount_status = 'verified' THEN funding_rounds.amount_usd END) AS median_verified_round_usd FROM funding_rounds AS funding_rounds WHERE year = 2024 AND funding_rounds.amount_status = 'verified'",
+      "matched_terms": [
+        {
+          "term": "median verified round size",
+          "kind": "metric",
+          "name": "median_verified_round_usd",
+          "evidence": "name/synonym"
+        }
+      ],
+      "join_path": [
+        "funding_rounds"
+      ],
+      "filters": [
+        {
+          "dimension": "round_year",
+          "value": 2024
+        },
+        {
+          "dimension": "amount_status",
+          "value": "verified"
+        }
+      ],
+      "refusal_reason": null,
+      "metric": {
+        "name": "median_verified_round_usd",
+        "description": "Median amount in US dollars across verified rounds, computed with the SQLite MEDIAN aggregate registered by the workbench.",
+        "expression_sql": "MEDIAN(CASE WHEN funding_rounds.amount_status = 'verified' THEN funding_rounds.amount_usd END)",
+        "datatype": "Decimal",
+        "synonyms": [
+          "median verified round size",
+          "median round size",
+          "median verified round",
+          "median round",
+          "median cheque size",
+          "median check size"
+        ],
+        "datasets_referenced": [
+          "funding_rounds"
+        ]
+      },
+      "question": "What was the median verified round size in 2024?",
+      "key": "median_2024"
+    },
+    {
+      "supported": true,
+      "answer_text": "mega_round_share_pct: 39.06",
+      "rows": [
+        {
+          "mega_round_share_pct": 39.06056264582914
+        }
+      ],
+      "columns": [
+        "mega_round_share_pct"
+      ],
+      "generated_sql": "SELECT 100.0 * SUM(CASE WHEN funding_rounds.amount_status = 'verified' AND funding_rounds.amount_usd >= 100000000 THEN funding_rounds.amount_usd ELSE 0 END) / NULLIF(SUM(CASE WHEN funding_rounds.amount_status = 'verified' THEN funding_rounds.amount_usd ELSE 0 END), 0) AS mega_round_share_pct FROM funding_rounds AS funding_rounds WHERE year = 2025",
+      "matched_terms": [
+        {
+          "term": "mega round share",
+          "kind": "metric",
+          "name": "mega_round_share_pct",
+          "evidence": "name/synonym"
+        }
+      ],
+      "join_path": [
+        "funding_rounds"
+      ],
+      "filters": [
+        {
+          "dimension": "round_year",
+          "value": 2025
+        }
+      ],
+      "refusal_reason": null,
+      "metric": {
+        "name": "mega_round_share_pct",
+        "description": "Verified capital in rounds of at least 100 million US dollars as a percentage of all verified capital.",
+        "expression_sql": "100.0 * SUM(CASE WHEN funding_rounds.amount_status = 'verified' AND funding_rounds.amount_usd >= 100000000 THEN funding_rounds.amount_usd ELSE 0 END) / NULLIF(SUM(CASE WHEN funding_rounds.amount_status = 'verified' THEN funding_rounds.amount_usd ELSE 0 END), 0)",
+        "datatype": "Decimal",
+        "synonyms": [
+          "mega round share",
+          "mega share",
+          "share of verified capital",
+          "share of verified funding",
+          "share of verified capital in mega rounds",
+          "share of verified capital went to mega rounds",
+          "share of capital in mega rounds",
+          "mega rounds share"
+        ],
+        "datasets_referenced": [
+          "funding_rounds"
+        ]
+      },
+      "question": "What was the mega round share in 2025?",
+      "key": "share_2025"
+    },
+    {
+      "supported": true,
+      "answer_text": "mega_round_share_pct: 52.28",
+      "rows": [
+        {
+          "mega_round_share_pct": 52.27680837001498
+        }
+      ],
+      "columns": [
+        "mega_round_share_pct"
+      ],
+      "generated_sql": "SELECT 100.0 * SUM(CASE WHEN funding_rounds.amount_status = 'verified' AND funding_rounds.amount_usd >= 100000000 THEN funding_rounds.amount_usd ELSE 0 END) / NULLIF(SUM(CASE WHEN funding_rounds.amount_status = 'verified' THEN funding_rounds.amount_usd ELSE 0 END), 0) AS mega_round_share_pct FROM funding_rounds AS funding_rounds WHERE year = 2024",
+      "matched_terms": [
+        {
+          "term": "mega round share",
+          "kind": "metric",
+          "name": "mega_round_share_pct",
+          "evidence": "name/synonym"
+        }
+      ],
+      "join_path": [
+        "funding_rounds"
+      ],
+      "filters": [
+        {
+          "dimension": "round_year",
+          "value": 2024
+        }
+      ],
+      "refusal_reason": null,
+      "metric": {
+        "name": "mega_round_share_pct",
+        "description": "Verified capital in rounds of at least 100 million US dollars as a percentage of all verified capital.",
+        "expression_sql": "100.0 * SUM(CASE WHEN funding_rounds.amount_status = 'verified' AND funding_rounds.amount_usd >= 100000000 THEN funding_rounds.amount_usd ELSE 0 END) / NULLIF(SUM(CASE WHEN funding_rounds.amount_status = 'verified' THEN funding_rounds.amount_usd ELSE 0 END), 0)",
+        "datatype": "Decimal",
+        "synonyms": [
+          "mega round share",
+          "mega share",
+          "share of verified capital",
+          "share of verified funding",
+          "share of verified capital in mega rounds",
+          "share of verified capital went to mega rounds",
+          "share of capital in mega rounds",
+          "mega rounds share"
+        ],
+        "datasets_referenced": [
+          "funding_rounds"
+        ]
+      },
+      "question": "What was the mega round share in 2024?",
+      "key": "share_2024"
+    },
+    {
+      "supported": true,
+      "answer_text": "mega_round_count: 18",
+      "rows": [
+        {
+          "mega_round_count": 18
+        }
+      ],
+      "columns": [
+        "mega_round_count"
+      ],
+      "generated_sql": "SELECT SUM(CASE WHEN funding_rounds.amount_status = 'verified' AND funding_rounds.amount_usd >= 100000000 THEN 1 ELSE 0 END) AS mega_round_count FROM funding_rounds AS funding_rounds WHERE year = 2025",
+      "matched_terms": [
+        {
+          "term": "mega rounds were announced",
+          "kind": "metric",
+          "name": "mega_round_count",
+          "evidence": "name/synonym"
+        }
+      ],
+      "join_path": [
+        "funding_rounds"
+      ],
+      "filters": [
+        {
+          "dimension": "round_year",
+          "value": 2025
+        }
+      ],
+      "refusal_reason": null,
+      "metric": {
+        "name": "mega_round_count",
+        "description": "Count of verified rounds of at least 100 million US dollars.",
+        "expression_sql": "SUM(CASE WHEN funding_rounds.amount_status = 'verified' AND funding_rounds.amount_usd >= 100000000 THEN 1 ELSE 0 END)",
+        "datatype": "Integer",
+        "synonyms": [
+          "mega round count",
+          "number of mega rounds",
+          "mega rounds count",
+          "mega rounds were announced",
+          "mega rounds were raised",
+          "mega rounds announced",
+          "mega rounds raised"
+        ],
+        "datasets_referenced": [
+          "funding_rounds"
+        ]
+      },
+      "question": "How many mega rounds were announced in 2025?",
+      "key": "mega_count_2025"
+    },
+    {
+      "supported": true,
+      "answer_text": "Returned 49 row(s).",
+      "rows": [
+        {
+          "sector_name": "Fintech",
+          "verified_capital_usd": 1436850000.0
+        },
+        {
+          "sector_name": "Retail",
+          "verified_capital_usd": 735933000.0
+        },
+        {
+          "sector_name": "Consumer",
+          "verified_capital_usd": 647140000.0
+        },
+        {
+          "sector_name": "Energy Tech",
+          "verified_capital_usd": 423846000.0
+        },
+        {
+          "sector_name": "Healthtech",
+          "verified_capital_usd": 355769000.0
+        },
+        {
+          "sector_name": "Food and Agriculture Tech",
+          "verified_capital_usd": 347392000.0
+        },
+        {
+          "sector_name": "Financial Services",
+          "verified_capital_usd": 324500000.0
+        },
+        {
+          "sector_name": "Healthcare",
+          "verified_capital_usd": 316680000.0
+        },
+        {
+          "sector_name": "Education",
+          "verified_capital_usd": 302000000.0
+        },
+        {
+          "sector_name": "Media & Entertainment",
+          "verified_capital_usd": 238000000.0
+        },
+        {
+          "sector_name": "Consumer Goods",
+          "verified_capital_usd": 234660000.0
+        },
+        {
+          "sector_name": "Edtech",
+          "verified_capital_usd": 225400000.0
+        },
+        {
+          "sector_name": "Energy",
+          "verified_capital_usd": 220900000.0
+        },
+        {
+          "sector_name": "Food and Agriculture",
+          "verified_capital_usd": 162352000.0
+        },
+        {
+          "sector_name": "Enterprise Applications",
+          "verified_capital_usd": 139002000.0
+        },
+        {
+          "sector_name": "Aerospace, Maritime and Defense Tech",
+          "verified_capital_usd": 135800000.0
+        },
+        {
+          "sector_name": "Telecom",
+          "verified_capital_usd": 134000000.0
+        },
+        {
+          "sector_name": "Real Estate and Construction Tech",
+          "verified_capital_usd": 103530000.0
+        },
+        {
+          "sector_name": "High Tech",
+          "verified_capital_usd": 101919000.0
+        },
+        {
+          "sector_name": "Business Services",
+          "verified_capital_usd": 80870000.0
+        },
+        {
+          "sector_name": "Unknown",
+          "verified_capital_usd": 75800000.0
+        },
+        {
+          "sector_name": "Industrial Goods and Manufacturing",
+          "verified_capital_usd": 75100000.0
+        },
+        {
+          "sector_name": "Enterprise Infrastructure",
+          "verified_capital_usd": 74240000.0
+        },
+        {
+          "sector_name": "Life Sciences",
+          "verified_capital_usd": 55899000.0
+        },
+        {
+          "sector_name": "Chemicals and Materials",
+          "verified_capital_usd": 54600000.0
+        },
+        {
+          "sector_name": "Aerospace, Maritime and Defense",
+          "verified_capital_usd": 49100000.0
+        },
+        {
+          "sector_name": "Environment Tech",
+          "verified_capital_usd": 35000000.0
+        },
+        {
+          "sector_name": "Semiconductors",
+          "verified_capital_usd": 27000000.0
+        },
+        {
+          "sector_name": "Real Estate and Construction",
+          "verified_capital_usd": 12600000.0
+        },
+        {
+          "sector_name": "Mobile",
+          "verified_capital_usd": 5200000.0
+        },
+        {
+          "sector_name": "Trending Themes In Food Tech",
+          "verified_capital_usd": 3000000.0
+        },
+        {
+          "sector_name": "Auto",
+          "verified_capital_usd": 2640000.0
+        },
+        {
+          "sector_name": "Environment",
+          "verified_capital_usd": 912000.0
+        },
+        {
+          "sector_name": "AI-native",
+          "verified_capital_usd": 0
+        },
+        {
+          "sector_name": "Auto Tech",
+          "verified_capital_usd": 0
+        },
+        {
+          "sector_name": "Blockchain Technology",
+          "verified_capital_usd": 0
+        },
+        {
+          "sector_name": "Chemicals and Materials Tech",
+          "verified_capital_usd": 0
+        },
+        {
+          "sector_name": "Gaming",
+          "verified_capital_usd": 0
+        },
+        {
+          "sector_name": "Gig Economy",
+          "verified_capital_usd": 0
+        },
+        {
+          "sector_name": "Internet of Things - Industry Applications",
+          "verified_capital_usd": 0
+        },
+        {
+          "sector_name": "Investment Industry",
+          "verified_capital_usd": 0
+        },
+        {
+          "sector_name": "Nonprofits",
+          "verified_capital_usd": 0
+        },
+        {
+          "sector_name": "Sustainability Tech",
+          "verified_capital_usd": 0
+        },
+        {
+          "sector_name": "Transportation and Logistics",
+          "verified_capital_usd": 0
+        },
+        {
+          "sector_name": "Travel and Hospitality",
+          "verified_capital_usd": 0
+        },
+        {
+          "sector_name": "Travel and Hospitality Tech",
+          "verified_capital_usd": 0
+        },
+        {
+          "sector_name": "Trending Themes In Investment Tech",
+          "verified_capital_usd": 0
+        },
+        {
+          "sector_name": "Trending Themes In Payments",
+          "verified_capital_usd": 0
+        },
+        {
+          "sector_name": "Unbundling of Bank",
+          "verified_capital_usd": 0
+        }
+      ],
+      "columns": [
+        "sector_name",
+        "verified_capital_usd"
+      ],
+      "generated_sql": "SELECT sectors.sector_name AS sector_name, SUM(CASE WHEN funding_rounds.amount_status = 'verified' THEN funding_rounds.amount_usd ELSE 0 END) AS verified_capital_usd FROM companies AS companies LEFT JOIN funding_rounds AS funding_rounds ON funding_rounds.company_id = companies.company_id AND year = 2025 AND funding_rounds.amount_status = 'verified' JOIN sectors AS sectors ON companies.sector_id = sectors.sector_id GROUP BY sectors.sector_name ORDER BY SUM(CASE WHEN funding_rounds.amount_status = 'verified' THEN funding_rounds.amount_usd ELSE 0 END) DESC",
+      "matched_terms": [
+        {
+          "term": "verified capital",
+          "kind": "metric",
+          "name": "verified_capital_usd",
+          "evidence": "name/synonym"
+        },
+        {
+          "term": "sector",
+          "kind": "dimension",
+          "name": "sector_name",
+          "evidence": "name/synonym"
+        }
+      ],
+      "join_path": [
+        "companies",
+        "funding_rounds",
+        "sectors"
+      ],
+      "filters": [
+        {
+          "dimension": "round_year",
+          "value": 2025
+        },
+        {
+          "dimension": "amount_status",
+          "value": "verified"
+        }
+      ],
+      "refusal_reason": null,
+      "metric": {
+        "name": "verified_capital_usd",
+        "description": "Sum of round amounts in US dollars where amount_status equals verified. Excludes not_disclosed, failed_check, and unchecked rounds.",
+        "expression_sql": "SUM(CASE WHEN funding_rounds.amount_status = 'verified' THEN funding_rounds.amount_usd ELSE 0 END)",
+        "datatype": "Decimal",
+        "synonyms": [
+          "verified capital",
+          "verified funding",
+          "verified capital raised",
+          "verified funding raised",
+          "capital raised",
+          "funding raised",
+          "total verified funding",
+          "capital",
+          "funding"
+        ],
+        "datasets_referenced": [
+          "funding_rounds"
+        ]
+      },
+      "question": "What was verified capital by sector in 2025?",
+      "key": "sector_2025"
+    },
+    {
+      "supported": true,
+      "answer_text": "Returned 5 row(s).",
+      "rows": [
+        {
+          "city_name": "Bengaluru",
+          "verified_capital_usd": 2237361000.0
+        },
+        {
+          "city_name": "Mumbai",
+          "verified_capital_usd": 1830142000.0
+        },
+        {
+          "city_name": "New Delhi",
+          "verified_capital_usd": 993702000.0
+        },
+        {
+          "city_name": "Gurugram",
+          "verified_capital_usd": 690924000.0
+        },
+        {
+          "city_name": "Pune",
+          "verified_capital_usd": 364796000.0
+        }
+      ],
+      "columns": [
+        "city_name",
+        "verified_capital_usd"
+      ],
+      "generated_sql": "SELECT cities.city_name AS city_name, SUM(CASE WHEN funding_rounds.amount_status = 'verified' THEN funding_rounds.amount_usd ELSE 0 END) AS verified_capital_usd FROM companies AS companies JOIN cities AS cities ON companies.city_id = cities.city_id LEFT JOIN funding_rounds AS funding_rounds ON funding_rounds.company_id = companies.company_id AND year = 2025 AND funding_rounds.amount_status = 'verified' GROUP BY cities.city_name ORDER BY SUM(CASE WHEN funding_rounds.amount_status = 'verified' THEN funding_rounds.amount_usd ELSE 0 END) DESC LIMIT 5",
+      "matched_terms": [
+        {
+          "term": "verified capital",
+          "kind": "metric",
+          "name": "verified_capital_usd",
+          "evidence": "name/synonym"
+        },
+        {
+          "term": "cities",
+          "kind": "dimension",
+          "name": "city_name",
+          "evidence": "name/synonym"
+        }
+      ],
+      "join_path": [
+        "companies",
+        "cities",
+        "funding_rounds"
+      ],
+      "filters": [
+        {
+          "dimension": "round_year",
+          "value": 2025
+        },
+        {
+          "dimension": "amount_status",
+          "value": "verified"
+        }
+      ],
+      "refusal_reason": null,
+      "metric": {
+        "name": "verified_capital_usd",
+        "description": "Sum of round amounts in US dollars where amount_status equals verified. Excludes not_disclosed, failed_check, and unchecked rounds.",
+        "expression_sql": "SUM(CASE WHEN funding_rounds.amount_status = 'verified' THEN funding_rounds.amount_usd ELSE 0 END)",
+        "datatype": "Decimal",
+        "synonyms": [
+          "verified capital",
+          "verified funding",
+          "verified capital raised",
+          "verified funding raised",
+          "capital raised",
+          "funding raised",
+          "total verified funding",
+          "capital",
+          "funding"
+        ],
+        "datasets_referenced": [
+          "funding_rounds"
+        ]
+      },
+      "question": "Top 5 cities by verified capital in 2025",
+      "key": "cities_2025"
+    },
+    {
+      "supported": true,
+      "answer_text": "Returned 20 row(s).",
+      "rows": [
+        {
+          "stage": "Undisclosed",
+          "verified_capital_usd": 3943812000.0
+        },
+        {
+          "stage": "Series B",
+          "verified_capital_usd": 779980000.0
+        },
+        {
+          "stage": "Debt",
+          "verified_capital_usd": 500170000.0
+        },
+        {
+          "stage": "Series A",
+          "verified_capital_usd": 407320000.0
+        },
+        {
+          "stage": "Series D",
+          "verified_capital_usd": 381700000.0
+        },
+        {
+          "stage": "Series C",
+          "verified_capital_usd": 258100000.0
+        },
+        {
+          "stage": "Growth / PE",
+          "verified_capital_usd": 170280000.0
+        },
+        {
+          "stage": "Seed",
+          "verified_capital_usd": 146111000.0
+        },
+        {
+          "stage": "Series F",
+          "verified_capital_usd": 137000000.0
+        },
+        {
+          "stage": "Strategic",
+          "verified_capital_usd": 87613000.0
+        },
+        {
+          "stage": "Series E",
+          "verified_capital_usd": 77700000.0
+        },
+        {
+          "stage": "Pre-Series A",
+          "verified_capital_usd": 68374000.0
+        },
+        {
+          "stage": "Pre-Series B",
+          "verified_capital_usd": 47610000.0
+        },
+        {
+          "stage": "Pre-Series C",
+          "verified_capital_usd": 28880000.0
+        },
+        {
+          "stage": "Venture debt",
+          "verified_capital_usd": 26900000.0
+        },
+        {
+          "stage": "Bridge",
+          "verified_capital_usd": 24960000.0
+        },
+        {
+          "stage": "Convertible note",
+          "verified_capital_usd": 20500000.0
+        },
+        {
+          "stage": "Pre-seed",
+          "verified_capital_usd": 18822000.0
+        },
+        {
+          "stage": "Grant",
+          "verified_capital_usd": 6712000.0
+        },
+        {
+          "stage": "Angel",
+          "verified_capital_usd": 5090000.0
+        }
+      ],
+      "columns": [
+        "stage",
+        "verified_capital_usd"
+      ],
+      "generated_sql": "SELECT funding_rounds.stage AS stage, SUM(CASE WHEN funding_rounds.amount_status = 'verified' THEN funding_rounds.amount_usd ELSE 0 END) AS verified_capital_usd FROM funding_rounds AS funding_rounds WHERE year = 2025 AND funding_rounds.amount_status = 'verified' GROUP BY funding_rounds.stage ORDER BY SUM(CASE WHEN funding_rounds.amount_status = 'verified' THEN funding_rounds.amount_usd ELSE 0 END) DESC",
+      "matched_terms": [
+        {
+          "term": "verified capital",
+          "kind": "metric",
+          "name": "verified_capital_usd",
+          "evidence": "name/synonym"
+        },
+        {
+          "term": "stage",
+          "kind": "dimension",
+          "name": "stage",
+          "evidence": "name/synonym"
+        }
+      ],
+      "join_path": [
+        "funding_rounds"
+      ],
+      "filters": [
+        {
+          "dimension": "round_year",
+          "value": 2025
+        },
+        {
+          "dimension": "amount_status",
+          "value": "verified"
+        }
+      ],
+      "refusal_reason": null,
+      "metric": {
+        "name": "verified_capital_usd",
+        "description": "Sum of round amounts in US dollars where amount_status equals verified. Excludes not_disclosed, failed_check, and unchecked rounds.",
+        "expression_sql": "SUM(CASE WHEN funding_rounds.amount_status = 'verified' THEN funding_rounds.amount_usd ELSE 0 END)",
+        "datatype": "Decimal",
+        "synonyms": [
+          "verified capital",
+          "verified funding",
+          "verified capital raised",
+          "verified funding raised",
+          "capital raised",
+          "funding raised",
+          "total verified funding",
+          "capital",
+          "funding"
+        ],
+        "datasets_referenced": [
+          "funding_rounds"
+        ]
+      },
+      "question": "What was verified capital by stage in 2025?",
+      "key": "stage_2025"
+    },
+    {
+      "supported": true,
+      "answer_text": "round_count: 384",
+      "rows": [
+        {
+          "round_count": 384
+        }
+      ],
+      "columns": [
+        "round_count"
+      ],
+      "generated_sql": "SELECT COUNT(funding_rounds.round_id) AS round_count FROM funding_rounds AS funding_rounds WHERE year = 2025",
+      "matched_terms": [
+        {
+          "term": "rounds",
+          "kind": "metric",
+          "name": "round_count",
+          "evidence": "name/synonym"
+        }
+      ],
+      "join_path": [
+        "funding_rounds"
+      ],
+      "filters": [
+        {
+          "dimension": "round_year",
+          "value": 2025
+        }
+      ],
+      "refusal_reason": null,
+      "metric": {
+        "name": "round_count",
+        "description": "Count of funding rounds in the sample. Includes rounds without a verified amount.",
+        "expression_sql": "COUNT(funding_rounds.round_id)",
+        "datatype": "Integer",
+        "synonyms": [
+          "rounds",
+          "round count",
+          "number of rounds",
+          "count of rounds",
+          "deals",
+          "deal count",
+          "funding rounds",
+          "rounds announced",
+          "most active",
+          "most active investors",
+          "most active lead investors"
+        ],
+        "datasets_referenced": [
+          "funding_rounds"
+        ]
+      },
+      "question": "How many rounds were announced in 2025?",
+      "key": "rounds_2025"
+    },
+    {
+      "supported": true,
+      "answer_text": "funded_company_count: 326",
+      "rows": [
+        {
+          "funded_company_count": 326
+        }
+      ],
+      "columns": [
+        "funded_company_count"
+      ],
+      "generated_sql": "SELECT COUNT(DISTINCT funding_rounds.company_id) AS funded_company_count FROM funding_rounds AS funding_rounds WHERE year = 2025",
+      "matched_terms": [
+        {
+          "term": "companies raised funding",
+          "kind": "metric",
+          "name": "funded_company_count",
+          "evidence": "name/synonym"
+        },
+        {
+          "term": "companies",
+          "kind": "dimension",
+          "name": "company_name",
+          "evidence": "name/synonym"
+        }
+      ],
+      "join_path": [
+        "funding_rounds"
+      ],
+      "filters": [
+        {
+          "dimension": "round_year",
+          "value": 2025
+        }
+      ],
+      "refusal_reason": null,
+      "metric": {
+        "name": "funded_company_count",
+        "description": "Count of distinct companies with at least one funding round in the selected slice.",
+        "expression_sql": "COUNT(DISTINCT funding_rounds.company_id)",
+        "datatype": "Integer",
+        "synonyms": [
+          "number of companies",
+          "companies raised funding",
+          "companies that raised funding",
+          "startups raised funding",
+          "funded companies",
+          "companies funded",
+          "startups funded"
+        ],
+        "datasets_referenced": [
+          "funding_rounds"
+        ]
+      },
+      "question": "How many companies raised funding in 2025?",
+      "key": "companies_2025"
+    },
+    {
+      "supported": true,
+      "answer_text": "Returned 257 row(s).",
+      "rows": [
+        {
+          "lead_investor_name": "Accel",
+          "round_count": 7
+        },
+        {
+          "lead_investor_name": "InfoEdge Ventures",
+          "round_count": 5
+        },
+        {
+          "lead_investor_name": "Rainmatter",
+          "round_count": 4
+        },
+        {
+          "lead_investor_name": "Peak Xv Partners",
+          "round_count": 4
+        },
+        {
+          "lead_investor_name": "GVFL",
+          "round_count": 4
+        },
+        {
+          "lead_investor_name": "Enrission India Capital",
+          "round_count": 4
+        },
+        {
+          "lead_investor_name": "Merak Ventures",
+          "round_count": 3
+        },
+        {
+          "lead_investor_name": "Inflection Point Ventures",
+          "round_count": 3
+        },
+        {
+          "lead_investor_name": "Dbs Foundation",
+          "round_count": 3
+        },
+        {
+          "lead_investor_name": "Chryscapital",
+          "round_count": 3
+        },
+        {
+          "lead_investor_name": "British International Investment",
+          "round_count": 3
+        },
+        {
+          "lead_investor_name": "Blume Ventures",
+          "round_count": 3
+        },
+        {
+          "lead_investor_name": "Zeropearl VC",
+          "round_count": 2
+        },
+        {
+          "lead_investor_name": "Vertex Ventures",
+          "round_count": 2
+        },
+        {
+          "lead_investor_name": "Venture Catalysts",
+          "round_count": 2
+        },
+        {
+          "lead_investor_name": "Unicorn India Ventures",
+          "round_count": 2
+        },
+        {
+          "lead_investor_name": "Sixth Sense Ventures",
+          "round_count": 2
+        },
+        {
+          "lead_investor_name": "SKEGEN Asset Management LLP",
+          "round_count": 2
+        },
+        {
+          "lead_investor_name": "Rockstud Capital",
+          "round_count": 2
+        },
+        {
+          "lead_investor_name": "Nexus Venture Partners",
+          "round_count": 2
+        },
+        {
+          "lead_investor_name": "Nazara Technologies",
+          "round_count": 2
+        },
+        {
+          "lead_investor_name": "Narotam Sekhsaria Family Office",
+          "round_count": 2
+        },
+        {
+          "lead_investor_name": "Muthoot Finance",
+          "round_count": 2
+        },
+        {
+          "lead_investor_name": "Mirabilis Investment Trust",
+          "round_count": 2
+        },
+        {
+          "lead_investor_name": "Info Edge Ventures",
+          "round_count": 2
+        },
+        {
+          "lead_investor_name": "India Accelerator",
+          "round_count": 2
+        },
+        {
+          "lead_investor_name": "IAN Group",
+          "round_count": 2
+        },
+        {
+          "lead_investor_name": "Homegrown Ventures",
+          "round_count": 2
+        },
+        {
+          "lead_investor_name": "Gruhas",
+          "round_count": 2
+        },
+        {
+          "lead_investor_name": "Fireside Ventures",
+          "round_count": 2
+        },
+        {
+          "lead_investor_name": "Eternal Capital",
+          "round_count": 2
+        },
+        {
+          "lead_investor_name": "Elevation Capital",
+          "round_count": 2
+        },
+        {
+          "lead_investor_name": "Dharana Capital",
+          "round_count": 2
+        },
+        {
+          "lead_investor_name": "Bp Ventures",
+          "round_count": 2
+        },
+        {
+          "lead_investor_name": "Bharat Value Fund",
+          "round_count": 2
+        },
+        {
+          "lead_investor_name": "Bessemer Venture Partners",
+          "round_count": 2
+        },
+        {
+          "lead_investor_name": "Bajaj Finserv Group",
+          "round_count": 2
+        },
+        {
+          "lead_investor_name": "Anicut Capital",
+          "round_count": 2
+        },
+        {
+          "lead_investor_name": "ABC Impact",
+          "round_count": 2
+        },
+        {
+          "lead_investor_name": "360 One Asset",
+          "round_count": 2
+        },
+        {
+          "lead_investor_name": "360 ONE Asset",
+          "round_count": 2
+        },
+        {
+          "lead_investor_name": "100X.Vc",
+          "round_count": 2
+        },
+        {
+          "lead_investor_name": "responsAbility Investments",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "foreign institutional investors (FIIs)",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Zomato",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Zaka Vc",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Zaggle",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Z47",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Your Trips Limited",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Y Combinator",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Whiteoak",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Westbridge Capital",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Weh Ventures",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "WeWork Global",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Waterbridge Ventures",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Vitruvian Partners",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Vinners",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Vertex Ventures Southeast Asia & India",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Vercel",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "ValueQuest Tristar Fund",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "ValueQuest Scale Fund",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "ValueQuest Advisors",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Va Tech Wabag",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "VC Grid",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Utec",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "UNLEASH Capital Partners",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "UAE-based investor",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Trifecta Venture Debt Fund – III",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Trident Growth Partners",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Tpg",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Titan Capital",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Think Investment",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Thermax",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Temasek Trust’s impact-first investment fund, C3H",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Temasek",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Techstars",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Technology Development Board",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Tattva",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Tata Capital Healthcare Fund",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "TVS Motor",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Susquehanna Asia Venture Capital",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Surya",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Sunil Singhania Family Office",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Strategic family offices",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Stockhausen International Pte Ltd",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Stellaris Venture Partners",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "StartupTN",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Stakeboat Capital",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Speciale Invest",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Sparkassen International Development Trust GmbH (SIDT)",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Sofina Ventures",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Social Worth Technologies (Fibe)",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Sky7 Ventures",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Silver Swan Investments",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Signal Ventures",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Sidbi Venture Capital",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Shriram Group",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Shree Naman Group",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Servicenow Ventures",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Sauce VC",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Satyadharma Investments",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Samarsh Capital",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "SBI Capital Ventures",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Rtp Global",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Roots Ventures",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Riverwalk Holdings",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Redpoint",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Ranjan Pai’s family office",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Ranjan Pai of Manipal Group",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Rainmatter Fintech Investments",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "RPSG Capital Ventures",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "RPSG Capital",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Quadria Capital",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Qatar Development Bank",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Protons Corporate",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Prime Venture Partners",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Pravega Ventures",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Prajay Advisors",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Power Finance",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Poonawalla Group",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Play Ventures Investments",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Piper Serica Angel Fund",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Pentathlon Ventures",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "PeerCapital",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Pedalstart",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Paytm",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Paypal",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Paradigm",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "PIDG",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Orios Venture Partners",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "O2 Angels",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Nventures",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Niveshaay Sambhav Fund",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Nestlé",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Negen Value Fund",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Navyug Global",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Multiply Ventures",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Mufin Green Finance",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Mubadala",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Morphosis Venture Capital",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Morgans",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Monta Vista Capital",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Momentum Capital",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Mizuho Bank",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Mistry Ventures",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Mirae Asset Venture Investments",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Mirae Asset",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Mayfield",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Manipal Group",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Maj Invest",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Macquarie Capital",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Lloyd Balajadia—promoter of Philippines-based Lloyd Laboratories",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Leading Private Sector Bank",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Laurus Labs",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "La Vida es Chula",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "L Catterton",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Kurl-on Group",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Kickstarter",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Kae Capital",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "KITVEN",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "July Ventures",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Jito Incubation And Innovation Foundation (Jiif)",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Jamwant Ventures",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "JM Financial India",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Ivycap Ventures",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Iq Ventures",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "International Financial Corporation (IFC)",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "International Finance Corporation",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Info Edge",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Inflexor Ventures",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Indus Way Emerging Market Fund",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Indian arm of Dubai-based retail giant Apparel Group",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Incred",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Ifu",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "ICICI Ventures",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "IAN Angel Fund",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Hornbill Capital",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Hero Motocorp",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Hdfc Bank",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Guild Capital",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Gsf",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Groww Founders’ Fund",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Groww",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Government Of India",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Google",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Global Healthcare Fund",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "General Atlantic",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "GMO Venture Partners",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Fuse",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Fullerton Financial Holdings",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Fullerton Financial",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Founders and Existing Investors",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Foundamental",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Force Ventures",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Florintree Advisors",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Flipkart Ventures",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Flipkart",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Filter Capital",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Family offices and high-net-worth individuals",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Eximius Ventures",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Eternal",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Equirus InnovateX Fund",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Equentis Capital",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Equentis Angel Fund",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Emergent Ventures",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Elevation",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Elanpro",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Eclipse",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Dbs Bank",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Cypher Capital",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Consortium Of High-Profile Investors",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Colossa Ventures",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Claypond Capital",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Chiratae Ventures",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Chimera VC",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Chennai Angels (TCA)",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Cercano Management",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Capria Fund",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Campus Angels Network",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Callapina Capital",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "BlueOrchard Microfinance Fund",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Beyond Capital Ventures",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Bertelsmann India Investments",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Bertelsmann",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Ben Franklin Technology Partners Of Northeastern Pennsylvania",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Base10 Partners",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Baring Private Equity",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Bain Capital",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "BP Tech Ventures",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Avataar Venture Partners",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Auxano",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Autotech Ventures",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Au Small Finance Bank",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Atrium Angels",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Atomic Capital",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Astanor",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Arkam Ventures",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Aries Opportunities Fund",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Arbour Investments",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Appollo Fund",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Ankur Capital",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Andreessen Horowitz’s crypto division a16z",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Anchorage Capital Partners",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Alteria Capital",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Act",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Ace investors",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Accel India VII (Mauritius) Ltd",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Accel India",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "Aavishkaar Capital",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "AMDG-PAX Foundation",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "AK Capital Finance",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "8I Ventures",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "3One4 Capital",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "360 One",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "12 Flags Group",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "10x Founders Fund",
+          "round_count": 1
+        },
+        {
+          "lead_investor_name": "10X Founders",
+          "round_count": 1
+        }
+      ],
+      "columns": [
+        "lead_investor_name",
+        "round_count"
+      ],
+      "generated_sql": "SELECT investor_name AS lead_investor_name, COUNT(funding_rounds.round_id) AS round_count FROM funding_rounds AS funding_rounds JOIN investors AS investors ON funding_rounds.lead_investor_id = investors.investor_id WHERE year = 2025 GROUP BY investor_name ORDER BY COUNT(funding_rounds.round_id) DESC",
+      "matched_terms": [
+        {
+          "term": "round count",
+          "kind": "metric",
+          "name": "round_count",
+          "evidence": "name/synonym"
+        },
+        {
+          "term": "lead investor",
+          "kind": "dimension",
+          "name": "lead_investor_name",
+          "evidence": "name/synonym"
+        }
+      ],
+      "join_path": [
+        "funding_rounds",
+        "investors"
+      ],
+      "filters": [
+        {
+          "dimension": "round_year",
+          "value": 2025
+        }
+      ],
+      "refusal_reason": null,
+      "metric": {
+        "name": "round_count",
+        "description": "Count of funding rounds in the sample. Includes rounds without a verified amount.",
+        "expression_sql": "COUNT(funding_rounds.round_id)",
+        "datatype": "Integer",
+        "synonyms": [
+          "rounds",
+          "round count",
+          "number of rounds",
+          "count of rounds",
+          "deals",
+          "deal count",
+          "funding rounds",
+          "rounds announced",
+          "most active",
+          "most active investors",
+          "most active lead investors"
+        ],
+        "datasets_referenced": [
+          "funding_rounds"
+        ]
+      },
+      "question": "What was round count by lead investor in 2025?",
+      "key": "investors_2025"
+    }
+  ]
+}

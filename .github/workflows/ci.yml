@@ -23,5 +23,11 @@ jobs:
         run: python -m onto_ci check examples/northstar/northstar.ossie.yaml
       - name: Run Northstar eval
         run: python -m onto_ci eval --ontology examples/northstar/northstar.ossie.yaml --db examples/northstar/northstar.sqlite --cases examples/northstar/questions.jsonl --out /tmp/eval.json
+      - name: Build Startup Capital database
+        run: python scripts/build_startup_capital_db.py
+      - name: Lint Startup Capital ontology
+        run: python -m onto_ci check examples/startup_capital/startup_capital.ossie.yaml
+      - name: Run Startup Capital deterministic eval
+        run: python -m onto_ci eval --ontology examples/startup_capital/startup_capital.ossie.yaml --db examples/startup_capital/startup_capital.sqlite --cases examples/startup_capital/questions.jsonl
       - name: Smoke check clean upstream fixture
         run: python -m onto_ci check fixtures/upstream/sales.auto_ontology.yaml

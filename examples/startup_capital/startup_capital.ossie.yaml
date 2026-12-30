@@ -1,0 +1,570 @@
+version: 0.3.0.dev0
+name: startup_capital
+description: Curated ontology for the Fliar Research Indian startup funding sample, 2015 to June 2026.
+ai_context:
+  instructions: Use verified rounds only for capital and round size metrics. Verified capital means amount_status equals verified. Mega rounds are verified rounds of at least 100 million US dollars.
+datasets:
+- name: cities
+  source: startup_capital.cities
+  primary_key:
+  - city_id
+  description: City lookup table. Blank source cities are stored as Unknown.
+  ai_context:
+    synonyms:
+    - city
+    - cities
+  fields:
+  - name: city_id
+    description: City identifier
+    expression:
+      sql: city_id
+    datatype: Integer
+    dimension:
+      is_time: false
+      filterable: false
+    ai_context:
+      synonyms:
+      - city id
+  - name: city_name
+    description: City name for the company headquarters
+    expression:
+      sql: city_name
+    datatype: String
+    dimension:
+      is_time: false
+    ai_context:
+      synonyms:
+      - city
+      - cities
+      - location
+      - hq city
+- name: sectors
+  source: startup_capital.sectors
+  primary_key:
+  - sector_id
+  description: Sector lookup table. Blank source sectors are stored as Unknown.
+  ai_context:
+    synonyms:
+    - sector
+    - sectors
+  fields:
+  - name: sector_id
+    description: Sector identifier
+    expression:
+      sql: sector_id
+    datatype: Integer
+    dimension:
+      is_time: false
+      filterable: false
+    ai_context:
+      synonyms:
+      - sector id
+  - name: sector_name
+    description: Fliar sector label
+    expression:
+      sql: sector_name
+    datatype: String
+    dimension:
+      is_time: false
+    ai_context:
+      synonyms:
+      - sector
+      - sectors
+      - industry
+      - industries
+- name: companies
+  source: startup_capital.companies
+  primary_key:
+  - company_id
+  description: One row per company domain in the sample
+  ai_context:
+    synonyms:
+    - company
+    - companies
+    - startup
+    - startups
+  fields:
+  - name: company_id
+    description: Company identifier
+    expression:
+      sql: company_id
+    datatype: Integer
+    dimension:
+      is_time: false
+      filterable: false
+    ai_context:
+      synonyms:
+      - company id
+  - name: company_domain
+    description: Company website domain, the dataset join key
+    expression:
+      sql: company_domain
+    datatype: String
+    dimension:
+      is_time: false
+      filterable: false
+    ai_context:
+      synonyms:
+      - domain
+      - website
+  - name: company_name
+    description: Company name
+    expression:
+      sql: company_name
+    datatype: String
+    dimension:
+      is_time: false
+      filterable: false
+    ai_context:
+      synonyms:
+      - company
+      - companies
+      - startup
+      - startups
+  - name: city_id
+    description: Company city identifier
+    expression:
+      sql: city_id
+    datatype: Integer
+    dimension:
+      is_time: false
+      filterable: false
+    ai_context:
+      synonyms:
+      - city id
+  - name: sector_id
+    description: Company sector identifier
+    expression:
+      sql: sector_id
+    datatype: Integer
+    dimension:
+      is_time: false
+      filterable: false
+    ai_context:
+      synonyms:
+      - sector id
+  - name: founded_year
+    description: Company founding year
+    expression:
+      sql: founded_year
+    datatype: Integer
+    dimension:
+      is_time: false
+      filterable: false
+    ai_context:
+      synonyms:
+      - founded year
+      - founding year
+- name: investors
+  source: startup_capital.investors
+  primary_key:
+  - investor_id
+  description: Lead or first named investor lookup table
+  ai_context:
+    synonyms:
+    - lead investor
+    - lead investors
+    - investor
+    - investors
+  fields:
+  - name: investor_id
+    description: Investor identifier
+    expression:
+      sql: investor_id
+    datatype: Integer
+    dimension:
+      is_time: false
+      filterable: false
+    ai_context:
+      synonyms:
+      - investor id
+  - name: lead_investor_name
+    description: Lead or first named investor name
+    expression:
+      sql: investor_name
+    datatype: String
+    dimension:
+      is_time: false
+    ai_context:
+      synonyms:
+      - lead investor
+      - lead investors
+      - investor
+      - investors
+      - investor name
+      - backer
+      - backers
+      - first investor
+- name: funding_rounds
+  source: startup_capital.funding_rounds
+  primary_key:
+  - round_id
+  description: One row per funding round in the 5,006 round sample
+  ai_context:
+    synonyms:
+    - round
+    - rounds
+    - funding round
+    - funding rounds
+  fields:
+  - name: round_id
+    description: Stable round identifier
+    expression:
+      sql: round_id
+    datatype: String
+    dimension:
+      is_time: false
+      filterable: false
+    ai_context:
+      synonyms:
+      - round id
+  - name: company_id
+    description: Company identifier for the round
+    expression:
+      sql: company_id
+    datatype: Integer
+    dimension:
+      is_time: false
+      filterable: false
+    ai_context:
+      synonyms:
+      - company id
+  - name: lead_investor_id
+    description: Lead investor identifier, blank when no investor was named
+    expression:
+      sql: lead_investor_id
+    datatype: Integer
+    dimension:
+      is_time: false
+      filterable: false
+    ai_context:
+      synonyms:
+      - lead investor id
+  - name: announced_date
+    description: Date of the earliest report
+    expression:
+      sql: announced_date
+    datatype: Date
+    dimension:
+      is_time: true
+      filterable: false
+    ai_context:
+      synonyms:
+      - announced date
+      - announcement date
+      - date
+  - name: round_year
+    description: Announcement year
+    expression:
+      sql: year
+    datatype: Integer
+    dimension:
+      is_time: true
+    ai_context:
+      synonyms:
+      - year
+      - round year
+      - announced year
+      - by year
+  - name: stage
+    description: Normalised funding stage
+    expression:
+      sql: stage
+    datatype: String
+    dimension:
+      is_time: false
+    ai_context:
+      synonyms:
+      - stage
+      - stages
+      - round stage
+      - funding stage
+  - name: amount_usd
+    description: Round amount in US dollars, blank when not disclosed or failed check
+    expression:
+      sql: amount_usd
+    datatype: Decimal
+    dimension:
+      is_time: false
+      filterable: false
+    ai_context:
+      synonyms:
+      - amount
+      - round amount
+      - amount usd
+      - deal amount
+  - name: amount_status
+    description: Verification status of the amount. Verified means the amount matched the source sentence.
+    expression:
+      sql: amount_status
+    datatype: String
+    dimension:
+      is_time: false
+    ai_context:
+      synonyms:
+      - amount status
+      - verification status
+      - amount check status
+  - name: investor_count
+    description: Number of distinct investors named in the round article
+    expression:
+      sql: investor_count
+    datatype: Integer
+    dimension:
+      is_time: false
+      filterable: false
+    ai_context:
+      synonyms:
+      - investor count
+      - number of investors
+  - name: news_mentions
+    description: Number of articles that reported the round
+    expression:
+      sql: news_mentions
+    datatype: Integer
+    dimension:
+      is_time: false
+      filterable: false
+    ai_context:
+      synonyms:
+      - news mentions
+      - media mentions
+  - name: news_source
+    description: Publisher domain for the source article
+    expression:
+      sql: news_source
+    datatype: String
+    dimension:
+      is_time: false
+      filterable: false
+    ai_context:
+      synonyms:
+      - news source
+      - publisher
+  - name: news_url
+    description: Link to the source article
+    expression:
+      sql: news_url
+    datatype: String
+    dimension:
+      is_time: false
+      filterable: false
+    ai_context:
+      synonyms:
+      - news url
+      - article link
+  - name: fliar_profile_url
+    description: Company profile link on Fliar
+    expression:
+      sql: fliar_profile_url
+    datatype: String
+    dimension:
+      is_time: false
+      filterable: false
+    ai_context:
+      synonyms:
+      - profile url
+      - company profile
+relationships:
+- name: funding_rounds_to_companies
+  from: funding_rounds
+  to: companies
+  from_columns:
+  - company_id
+  to_columns:
+  - company_id
+  cardinality: many-to-one
+  description: Each funding round belongs to one company in the dataset
+  ai_context:
+    synonyms:
+    - company
+- name: funding_rounds_to_investors
+  from: funding_rounds
+  to: investors
+  from_columns:
+  - lead_investor_id
+  to_columns:
+  - investor_id
+  cardinality: many-to-one
+  description: Each funding round has one nullable lead or first named investor
+  ai_context:
+    synonyms:
+    - lead investor
+- name: companies_to_cities
+  from: companies
+  to: cities
+  from_columns:
+  - city_id
+  to_columns:
+  - city_id
+  cardinality: many-to-one
+  description: Each company belongs to one city, using Unknown when missing
+  ai_context:
+    synonyms:
+    - city
+- name: companies_to_sectors
+  from: companies
+  to: sectors
+  from_columns:
+  - sector_id
+  to_columns:
+  - sector_id
+  cardinality: many-to-one
+  description: Each company belongs to one sector, using Unknown when missing
+  ai_context:
+    synonyms:
+    - sector
+metrics:
+- name: verified_capital_usd
+  description: Sum of round amounts in US dollars where amount_status equals verified. Excludes not_disclosed, failed_check, and unchecked rounds.
+  expression:
+    sql: SUM(CASE WHEN funding_rounds.amount_status = 'verified' THEN funding_rounds.amount_usd ELSE 0 END)
+  datatype: Decimal
+  ai_context:
+    synonyms:
+    - verified capital
+    - verified funding
+    - verified capital raised
+    - verified funding raised
+    - capital raised
+    - funding raised
+    - total verified funding
+    - capital
+    - funding
+- name: disclosed_capital_usd
+  description: Sum of round amounts in US dollars where amount_status is verified or unchecked. Excludes not_disclosed and failed_check rounds.
+  expression:
+    sql: SUM(CASE WHEN funding_rounds.amount_status IN ('verified', 'unchecked') THEN funding_rounds.amount_usd ELSE 0 END)
+  datatype: Decimal
+  ai_context:
+    synonyms:
+    - disclosed capital
+    - disclosed funding
+    - total disclosed funding
+    - capital with disclosed amount
+    - disclosed amount
+- name: round_count
+  description: Count of funding rounds in the sample. Includes rounds without a verified amount.
+  expression:
+    sql: COUNT(funding_rounds.round_id)
+  datatype: Integer
+  ai_context:
+    synonyms:
+    - rounds
+    - round count
+    - number of rounds
+    - count of rounds
+    - deals
+    - deal count
+    - funding rounds
+    - rounds announced
+    - most active
+    - most active investors
+    - most active lead investors
+- name: funded_company_count
+  description: Count of distinct companies with at least one funding round in the selected slice.
+  expression:
+    sql: COUNT(DISTINCT funding_rounds.company_id)
+  datatype: Integer
+  ai_context:
+    synonyms:
+    - number of companies
+    - companies raised funding
+    - companies that raised funding
+    - startups raised funding
+    - funded companies
+    - companies funded
+    - startups funded
+- name: verified_round_count
+  description: Count of rounds where amount_status equals verified.
+  expression:
+    sql: SUM(CASE WHEN funding_rounds.amount_status = 'verified' THEN 1 ELSE 0 END)
+  datatype: Integer
+  ai_context:
+    synonyms:
+    - verified rounds
+    - verified round count
+    - number of verified rounds
+    - verified deals
+- name: average_verified_round_usd
+  description: Average amount in US dollars across verified rounds. Blank amounts are ignored.
+  expression:
+    sql: AVG(CASE WHEN funding_rounds.amount_status = 'verified' THEN funding_rounds.amount_usd END)
+  datatype: Decimal
+  ai_context:
+    synonyms:
+    - average verified round size
+    - average verified round
+    - average round size
+    - average round
+    - avg verified round
+    - average cheque size
+    - average check size
+- name: median_verified_round_usd
+  description: Median amount in US dollars across verified rounds, computed with the SQLite MEDIAN aggregate registered by the workbench.
+  expression:
+    sql: MEDIAN(CASE WHEN funding_rounds.amount_status = 'verified' THEN funding_rounds.amount_usd END)
+  datatype: Decimal
+  ai_context:
+    synonyms:
+    - median verified round size
+    - median round size
+    - median verified round
+    - median round
+    - median cheque size
+    - median check size
+- name: mega_round_count
+  description: Count of verified rounds of at least 100 million US dollars.
+  expression:
+    sql: SUM(CASE WHEN funding_rounds.amount_status = 'verified' AND funding_rounds.amount_usd >= 100000000 THEN 1 ELSE 0 END)
+  datatype: Integer
+  ai_context:
+    synonyms:
+    - mega round count
+    - number of mega rounds
+    - mega rounds count
+    - mega rounds were announced
+    - mega rounds were raised
+    - mega rounds announced
+    - mega rounds raised
+- name: mega_round_capital_usd
+  description: Sum of verified round amounts in US dollars for rounds of at least 100 million US dollars.
+  expression:
+    sql: SUM(CASE WHEN funding_rounds.amount_status = 'verified' AND funding_rounds.amount_usd >= 100000000 THEN funding_rounds.amount_usd ELSE 0 END)
+  datatype: Decimal
+  ai_context:
+    synonyms:
+    - mega round capital
+    - mega round funding
+    - capital in mega rounds
+    - capital went to mega rounds
+    - mega funding
+    - mega rounds
+    - mega round
+- name: mega_round_share_pct
+  description: Verified capital in rounds of at least 100 million US dollars as a percentage of all verified capital.
+  expression:
+    sql: 100.0 * SUM(CASE WHEN funding_rounds.amount_status = 'verified' AND funding_rounds.amount_usd >= 100000000 THEN funding_rounds.amount_usd ELSE 0 END) / NULLIF(SUM(CASE WHEN funding_rounds.amount_status = 'verified' THEN funding_rounds.amount_usd ELSE 0 END), 0)
+  datatype: Decimal
+  ai_context:
+    synonyms:
+    - mega round share
+    - mega share
+    - share of verified capital
+    - share of verified funding
+    - share of verified capital in mega rounds
+    - share of verified capital went to mega rounds
+    - share of capital in mega rounds
+    - mega rounds share
+- name: active_lead_investor_count
+  description: Count of distinct lead or first named investors in the selected slice.
+  expression:
+    sql: COUNT(DISTINCT funding_rounds.lead_investor_id)
+  datatype: Integer
+  ai_context:
+    synonyms:
+    - active lead investor count
+    - number of active lead investors
+    - active lead investors
+    - active investors
+    - number of active investors
